@@ -44,7 +44,7 @@ extension _HomeTabExploreUI on _HomeTabState {
         Padding(
           padding: EdgeInsets.fromLTRB(16 + inset, 20, 16 + inset, 12),
           child: Text(
-            section.title,
+            ExploreSectionTitles.title(context, section.title),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontSize: isTablet ? 20 : null,
               fontWeight: FontWeight.bold,
@@ -696,7 +696,7 @@ extension _HomeTabExploreUI on _HomeTabState {
             : appScheme.onSurface;
         return Semantics(
           button: true,
-          label: section.title,
+          label: ExploreSectionTitles.title(context, section.title),
           excludeSemantics: true,
           child: Material(
             color: fill,
@@ -801,7 +801,7 @@ extension _HomeTabExploreUI on _HomeTabState {
                           0,
                         ),
                         child: Text(
-                          section.title,
+                          ExploreSectionTitles.title(context, section.title),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium
@@ -1073,9 +1073,8 @@ class _ExploreSectionPage extends StatelessWidget {
                       ),
                       Builder(
                         builder: (buttonContext) => AppIconButton(
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).moreButtonTooltip,
+                          tooltip: MaterialLocalizations.of(context)
+                              .moreButtonTooltip,
                           icon: Icon(
                             Icons.more_horiz,
                             color: colorScheme.onSurfaceVariant,
@@ -1115,7 +1114,9 @@ class _ExploreSectionPage extends StatelessWidget {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          AppSliverHeader.page(title: section.title),
+          AppSliverHeader.page(
+            title: ExploreSectionTitles.title(context, section.title),
+          ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(inset, 8, inset, 24),
             sliver: SliverLayoutInfoBuilder(

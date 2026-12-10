@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoIcons;
 import 'package:flutter/foundation.dart';
@@ -124,6 +125,8 @@ import 'package:mornye/controllers/local_playback.dart';
 import 'package:mornye/controllers/track_history_snapshot.dart';
 import 'package:mornye/services/csv_import_service.dart';
 import 'package:mornye/services/cover_download_service.dart';
+import 'package:mornye/services/explore_section_titles.dart';
+import 'package:mornye/services/search_filter_labels.dart';
 import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
 import 'package:mornye/services/shell_navigation_service.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
@@ -1234,9 +1237,8 @@ class _HomeTabState extends ConsumerState<HomeTab>
             ?.displayName ??
         context.l10n.librarySourceOnline;
     // Equal segments, each hugging the longer label.
-    final labelStyle = Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+    final labelStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontWeight: FontWeight.w600);
     double labelWidth(String label) {
       final painter = TextPainter(
         text: TextSpan(text: label, style: labelStyle),
@@ -1737,9 +1739,8 @@ class _HomeTabState extends ConsumerState<HomeTab>
         Text(
           context.l10n.homeEmptySubtitle,
           textAlign: TextAlign.center,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 20),
         ExpressiveButton(
