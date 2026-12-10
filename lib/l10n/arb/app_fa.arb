@@ -771,7 +771,7 @@
   "@appearanceStyle": {
     "description": "Appearance section for choosing the app visual style"
   },
-  "@@locale": "en",
+  "@@locale": "fa",
   "@@last_modified": "2026-04-28",
   "appName": "Mornye",
   "@appName": {
