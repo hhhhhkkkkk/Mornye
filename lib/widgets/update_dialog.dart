@@ -10,6 +10,7 @@ import 'package:mornye/services/desktop_updater.dart';
 import 'package:mornye/services/media_kit_playback_deck.dart';
 import 'package:mornye/services/notification_service.dart';
 import 'package:mornye/services/update_progress_notifications.dart';
+import 'package:mornye/services/update_section_titles.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/string_utils.dart';
@@ -628,9 +629,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 ] else ...[
                   Text(
                     context.l10n.updateWhatsNew,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   Container(
@@ -650,9 +650,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
                           widget.updateInfo.changelog,
                           context.l10n.updateSeeReleaseNotes,
                         ),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(height: 1.5),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(height: 1.5),
                       ),
                     ),
                   ),
@@ -663,9 +662,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
                     liveRegion: true,
                     child: Text(
                       _notice!,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.error,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: colorScheme.error),
                     ),
                   ),
                 ],
@@ -792,7 +790,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
         final section = sectionMatch.group(1)?.trim();
         if (section != null && section.isNotEmpty) {
           if (formattedLines.isNotEmpty) formattedLines.add('');
-          formattedLines.add(section);
+          formattedLines.add(UpdateSectionTitles.title(context, section));
         }
         continue;
       }
@@ -858,9 +856,8 @@ class _VersionChip extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 4),
         Container(
