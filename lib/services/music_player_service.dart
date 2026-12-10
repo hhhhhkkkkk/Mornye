@@ -41,6 +41,7 @@ import 'package:mornye/services/media_kit_playback_deck.dart'
     show MediaKitPlaybackDeck;
 import 'package:mornye/services/music_playback_deck.dart';
 import 'package:mornye/services/network_playback_cache.dart';
+import 'package:mornye/services/relay_config.dart';
 import 'package:mornye/services/network_storage_service.dart'
     show subsonicSongIdFromPath;
 import 'package:mornye/services/playback_deck.dart';
@@ -2615,6 +2616,35 @@ class MusicPlayerHandler extends BaseAudioHandler
       media.source.toLowerCase().endsWith('.dsf') ||
       media.source.toLowerCase().endsWith('.dff');
 
+  /// Relay-first, direct-on-failure for a streamed track: the player
+  /// loads the stream through the built-in relay (works without VPN) and
+  /// falls back to the direct URL when the relay fails, so with the
+  /// user's VPN on the track still plays. Local targets (loopback proxy,
+  /// LAN servers) are never relayed: [RelayConfig.audioUrl] returns them
+  /// unchanged, so the direct call below is the only attempt for them.
+  Future<void> _setNetworkSourceWithRelay(String path) async {
+    final relayed = RelayConfig.audioUrl(path);
+    if (relayed == path) {
+      await _player.setNetworkSource(
+        path,
+        arriving: _runtime.streamsArrivingFile(path),
+      );
+      return;
+    }
+    try {
+      await _player.setNetworkSource(
+        relayed,
+        arriving: _runtime.streamsArrivingFile(path),
+      );
+    } catch (e) {
+      _log.w('Relay stream failed, retrying direct: $e');
+      await _player.setNetworkSource(
+        path,
+        arriving: _runtime.streamsArrivingFile(path),
+      );
+    }
+  }
+
   /// Starts [path] and returns what plays: [path], or a FLAC copy when
   /// AVPlayer cannot open it. A CUE track passes its [audio] file and [clip].
   Future<String> _startResolvedSource(
@@ -2651,10 +2681,7 @@ class MusicPlayerHandler extends BaseAudioHandler
         );
       }
       if (streams) {
-        await _player.setNetworkSource(
-          path,
-          arriving: _runtime.streamsArrivingFile(path),
-        );
+        await _setNetworkSourceWithRelay(path);
       } else {
         await _player.setFileSource(
           path,
@@ -3719,10 +3746,8 @@ class MusicPlayerHandler extends BaseAudioHandler
 
   @override
   Future<void> skipToNext() async {
-    if (_chapterNavigation case (
-      :final chapters,
-      :final index,
-    ) when index + 1 < chapters.length) {
+    if (_chapterNavigation case (:final chapters, :final index)
+        when index + 1 < chapters.length) {
       await seek(chapters[index + 1].start);
       return;
     }
