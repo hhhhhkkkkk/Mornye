@@ -60,35 +60,63 @@ class MainActivity: FlutterFragmentActivity() {
 
     override fun shouldDestroyEngineWithHost(): Boolean = false
 
+    // Force the hardware volume keys to the music stream while the app is
+    // in the foreground. Relying on audio focus alone was not enough on
+    // this phone: the keys changed another stream's percentage while the
+    // song's loudness stayed the same. dispatchKeyEvent runs before the
+    // views (FlutterView consumes volume keys, so onKeyDown never saw
+    // them); intercepting here makes the keys always adjust the music
+    // stream (and the preview follows it), except during a phone call,
+    // where they keep controlling the call. When a compatible USB DAC is
+    // claimed for bit-perfect output, the keys instead adjust the DAC
+    // through its media controller (upstream 5.5.1 behavior).
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val direction = when (event.keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> AudioManager.ADJUST_RAISE
             KeyEvent.KEYCODE_VOLUME_DOWN -> AudioManager.ADJUST_LOWER
             else -> return super.dispatchKeyEvent(event)
         }
+        val audioManager = getSystemService(AudioManager::class.java)
         val usb = flutterEngine?.plugins?.get(UsbBitPerfectPlugin::class.java) as? UsbBitPerfectPlugin
         val controller = mediaController
-        if (usb?.hasDirectOutput != true || controller == null ||
-            controller.playbackInfo?.playbackType != MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE ||
-            getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL) {
-            return super.dispatchKeyEvent(event)
-        }
-        // Android can route even a foreground session's keys back to the mixer
-        // when the DAC is claimed over USB rather than through MediaRouter.
-        return when (event.action) {
-            KeyEvent.ACTION_DOWN -> {
-                controller.adjustVolume(direction, AudioManager.FLAG_SHOW_UI)
-                true
+        if (usb?.hasDirectOutput == true && controller != null &&
+            controller.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE &&
+            audioManager.mode == AudioManager.MODE_NORMAL) {
+            // Android can route even a foreground session's keys back to the mixer
+            // when the DAC is claimed over USB rather than through MediaRouter.
+            return when (event.action) {
+                KeyEvent.ACTION_DOWN -> {
+                    controller.adjustVolume(direction, AudioManager.FLAG_SHOW_UI)
+                    volumeKeyEventCount++
+                    true
+                }
+                KeyEvent.ACTION_UP -> true
+                else -> super.dispatchKeyEvent(event)
             }
-            KeyEvent.ACTION_UP -> true
-            else -> super.dispatchKeyEvent(event)
         }
+        // One step per press: dispatchKeyEvent also fires for ACTION_UP,
+        // while the old onKeyDown only ever saw the down event.
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            audioManager.mode != AudioManager.MODE_IN_CALL
+        ) {
+            audioManager.adjustStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                direction,
+                AudioManager.FLAG_SHOW_UI,
+            )
+            volumeKeyEventCount++
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private val CHANNEL = "com.zarz.mornye/backend"
     private val LARGE_JSON_RESULT_FILE_KEY = "__json_file"
     private val LARGE_JSON_RESULT_FILE_THRESHOLD_BYTES = 256 * 1024
     private var keyboardDismissalPending = false
+    // Diagnostic counter: how many volume-key presses dispatchKeyEvent
+    // actually intercepted (proves on the device whether the keys reach us).
+    internal var volumeKeyEventCount = 0
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     internal var backendChannel: MethodChannel? = null
     internal var audioOutputChannel: MethodChannel? = null
@@ -101,6 +129,7 @@ class MainActivity: FlutterFragmentActivity() {
     private val nativeBackendMethods = setOf(
         "isAndroidTv",
         "getAndroidSdkVersion",
+        "getVolumeDiagnostics",
         "setScreenAwake",
         "isCharging",
         "getBackendImplementations",
@@ -420,6 +449,11 @@ class MainActivity: FlutterFragmentActivity() {
         // delegate looks it up by cached id (see getCachedEngineId above).
         AudioServicePlugin.getFlutterEngine(this)
         super.onCreate(savedInstanceState)
+        // Hardware volume keys adjust the music stream while the app is in
+        // the foreground, so they control playback volume even when no
+        // player currently holds audio focus (e.g. a preview, whose deck
+        // only mirrors the system volume).
+        volumeControlStream = AudioManager.STREAM_MUSIC
         requestHighestRefreshRate()
         handleVerificationNotificationIntent(intent)
         handleExtensionOAuthIntent(intent)
@@ -599,6 +633,8 @@ class MainActivity: FlutterFragmentActivity() {
                         }
                         "setScreenAwake" -> handleSetScreenAwake(call, result)
                         "isCharging" -> handleIsCharging(call, result)
+                        "getVolumeDiagnostics" ->
+                            handleVolumeDiagnostics(call, result)
                         "consumeVerificationNotification" -> handleConsumeVerificationNotification(call, result)
                         "ensureInstallMarker" -> handleEnsureInstallMarker(call, result)
                         "prepareRuntimeState" -> handlePrepareRuntimeState(call, result, selectedBackend)
