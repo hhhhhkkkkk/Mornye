@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,9 +222,8 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
               child: Text(
                 context.l10n.downloadFrom,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
 
@@ -263,9 +263,8 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
                 ),
                 child: Text(
                   context.l10n.downloadSelectQuality,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               if (context.isMornye)
@@ -413,7 +412,8 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
                   children: [
                     if (widget.recommendedService == ext.id)
                       Tooltip(
-                        message: '${ext.displayName} (Recommended)',
+                        message:
+                            '${ext.displayName} (${context.l10n.downloadServiceRecommended})',
                         excludeFromSemantics: true,
                         child: Icon(
                           CupertinoIcons.star_fill,
@@ -632,17 +632,15 @@ class _QualityOption extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ],
@@ -689,7 +687,9 @@ class _ServiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final accessibleLabel = isRecommended ? '$label (Recommended)' : label;
+    final accessibleLabel = isRecommended
+        ? '$label (${context.l10n.downloadServiceRecommended})'
+        : label;
     Widget serviceIcon(Widget fallback) {
       final cacheSize = (18 * MediaQuery.devicePixelRatioOf(context)).ceil();
       return ClipRRect(
@@ -713,7 +713,7 @@ class _ServiceChip extends StatelessWidget {
       return Semantics(
         button: true,
         selected: isSelected,
-        hint: isRecommended ? 'Recommended' : null,
+        hint: isRecommended ? context.l10n.downloadServiceRecommended : null,
         child: CupertinoButton(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           borderRadius: BorderRadius.circular(24),
@@ -921,16 +921,14 @@ class _NoDownloadProviderHint extends StatelessWidget {
               children: [
                 Text(
                   primaryText,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   secondaryText,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ),

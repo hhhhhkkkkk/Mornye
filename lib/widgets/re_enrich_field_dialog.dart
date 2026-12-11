@@ -6,7 +6,7 @@ import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_icons.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/user_facing_error.dart';
+import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/widgets/app_action_button.dart';
 import 'package:mornye/widgets/app_checkbox.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
@@ -20,7 +20,9 @@ import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:mornye/widgets/metadata_text_field.dart'
     show MetadataTextField, metadataEditorLabelWidth;
 import 'package:mornye/widgets/mornye_squircle_border.dart';
+
 import '../l10n/app_localizations.dart';
+
 import 'package:mornye/services/batch_metadata_re_enrich.dart';
 import 'package:mornye/services/cover_image_picker.dart';
 import 'package:mornye/services/metadata_cover_resources.dart';
@@ -112,9 +114,9 @@ class _ReEnrichFieldSheetState extends State<_ReEnrichFieldSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(
-        () => _coverError = AppLocalizations.of(
-          context,
-        ).snackbarError(userFacingErrorMessage(error)),
+        () =>
+            _coverError = AppLocalizations.of(context)
+                .snackbarError(context.friendlyError(error)),
       );
     } finally {
       if (mounted) setState(() => _pickingCover = false);
@@ -473,9 +475,8 @@ class _ReEnrichFieldSheetState extends State<_ReEnrichFieldSheet> {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: Text(
                 l10n.downloadedAlbumSelectedCount(widget.selectedCount),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ),
             _options(
@@ -557,9 +558,8 @@ class _ReEnrichFieldSheetState extends State<_ReEnrichFieldSheet> {
                     const SizedBox(height: 4),
                     Text(
                       l10n.trackReEnrichManualHint,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -846,9 +846,8 @@ class _ReEnrichFieldSheetState extends State<_ReEnrichFieldSheet> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),

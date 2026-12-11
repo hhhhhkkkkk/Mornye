@@ -562,9 +562,8 @@ Future<Uint8List> renderAudioSpectrogramPng({
   canvas.drawRRect(
     RRect.fromRectAndRadius(bar, const Radius.circular(4)),
     Paint()
-      ..shader = LinearGradient(
-        colors: _SpectrogramView._legendColors(),
-      ).createShader(bar),
+      ..shader = LinearGradient(colors: _SpectrogramView._legendColors())
+          .createShader(bar),
   );
 
   final picture = recorder.endRecording();
@@ -576,7 +575,7 @@ Future<Uint8List> renderAudioSpectrogramPng({
   try {
     final bytes = await rendered.toByteData(format: ui.ImageByteFormat.png);
     if (bytes == null) {
-      throw StateError('Could not encode the spectrogram image');
+      throw StateError('نمی‌توان تصویر اسپکتروگرام را ساخت');
     }
     return bytes.buffer.asUint8List();
   } finally {

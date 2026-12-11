@@ -29,7 +29,7 @@ class _CustomFontSettingState extends ConsumerState<CustomFontSetting> {
       );
       if (file == null || !mounted) return;
       if ((await file.length() ?? 0) > CustomFontService.maxBytes) {
-        throw const FormatException('Font exceeds import limit');
+        throw const FormatException('فونت از حد مجاز وارد کردن بیشتر است');
       }
       final id = await CustomFontService.instance.import(
         await file.readAsBytes(),

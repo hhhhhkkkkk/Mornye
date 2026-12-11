@@ -5,7 +5,6 @@ import 'package:mornye/services/hires_check_service.dart';
 import 'package:mornye/services/audio_analysis_jobs.dart';
 import 'package:mornye/services/network_audio_analysis_input.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/user_facing_error.dart';
 import 'package:mornye/widgets/app_action_button.dart';
 import 'package:mornye/widgets/app_content_card.dart';
 import 'package:mornye/widgets/desktop/desktop_info_section.dart';
@@ -91,7 +90,7 @@ class _HiResCheckCardState extends State<HiResCheckCard> {
     } on StateError catch (e) {
       error = e.message;
     } catch (e) {
-      error = userFacingErrorMessage(e);
+      error = context.friendlyError(e);
     }
     if (!mounted || requestId != _requestId) return;
     setState(() {
