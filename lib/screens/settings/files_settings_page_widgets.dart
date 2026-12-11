@@ -177,15 +177,15 @@ class _FilenameFormatEditorSheetState
     _previewTimer = Timer(const Duration(milliseconds: 180), () async {
       try {
         final preview = await FolderPathTemplate.expand(_controller.text, {
-          'artist': 'Example Artist',
-          'album_artist': 'Example Artist',
-          'album': 'Example Album',
-          'title': 'Example Song',
+          'artist': 'خواننده نمونه',
+          'album_artist': 'خواننده آلبوم نمونه',
+          'album': 'آلبوم نمونه',
+          'title': 'آهنگ نمونه',
           'date': '2026-05-04',
           'year': '2026',
           'track': 3,
           'disc': 1,
-          'playlist': 'Example Playlist',
+          'playlist': 'فهرست پخش نمونه',
           'playlist_position': 5,
           'isrc': 'EXABC2600001',
           'provider': 'example',
@@ -298,9 +298,8 @@ class _FilenameFormatEditorSheetState
           const SizedBox(height: 24),
           Text(
             context.l10n.downloadFilenameInsertTag,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           Wrap(

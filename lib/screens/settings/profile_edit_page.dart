@@ -79,7 +79,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       );
       if (picked == null) return;
       if ((await picked.length() ?? 0) > 20 * 1024 * 1024) {
-        throw const FormatException('Photo too large');
+        throw const FormatException('عکس خیلی بزرگ است');
       }
       final bytes = await picked.readAsBytes();
       final photo = await prepareProfilePhoto(bytes);

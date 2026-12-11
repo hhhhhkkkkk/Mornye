@@ -59,8 +59,7 @@ class AboutPage extends StatelessWidget {
                 ),
                 _ContributorItem(
                   name: 'Ruubiiiii',
-                  description:
-                      'Provided many APIs and backend resources. A huge help for the project!',
+                  description: context.l10n.aboutContributorBackendResources,
                   githubUsername: 'Ruubiiiii',
                   showDivider: false,
                 ),
@@ -245,9 +244,8 @@ class AboutPage extends StatelessWidget {
                         ? AppInfo.copyright
                         : '${AppInfo.copyright} · ${AppInfo.shortGitCommit}',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                 ),
               ),
@@ -298,9 +296,9 @@ class _AppHeaderCard extends StatelessWidget {
       builder: (context, constraints) {
         final cardWidth = constraints.maxWidth;
         final shortestSide = MediaQuery.sizeOf(context).shortestSide;
-        final textScale = MediaQuery.textScalerOf(
-          context,
-        ).scale(1.0).clamp(1.0, 1.4);
+        final textScale = MediaQuery.textScalerOf(context)
+            .scale(1.0)
+            .clamp(1.0, 1.4);
         // A computer shows the mark and name on the page, without a card.
         final plain = MornyeSettingsTheme.desktopList(context);
         final logoSize = plain ? 64.0 : (shortestSide * 0.22).clamp(72.0, 88.0);
@@ -355,9 +353,8 @@ class _AppHeaderCard extends StatelessWidget {
               Text(
                 AppInfo.appName,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Container(
@@ -381,9 +378,8 @@ class _AppHeaderCard extends StatelessWidget {
               Text(
                 context.l10n.aboutAppDescription,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -473,9 +469,8 @@ class _ContributorItem extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         description,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
