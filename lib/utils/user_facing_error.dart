@@ -3,12 +3,35 @@ import 'package:flutter/services.dart';
 const defaultUserFacingErrorMessage =
     'The operation could not be completed. Please try again.';
 
+/// English defaults for the fixed fallbacks inside [userFacingErrorMessage];
+/// localized values come from the app strings (see `errorUnableToConnect`,
+/// `errorRequestTimedOut`, `errorOperationCancelled`, `errorPlaybackFailed`,
+/// `errorPlaybackFailedWindows`).
+const String _unableToConnectMessage =
+    'Unable to connect. Check your internet connection.';
+const String _requestTimedOutMessage =
+    'The request timed out. Please try again.';
+const String _operationCancelledMessage = 'The operation was cancelled.';
+const String _playbackFailedMessage = 'Android could not play this audio.';
+const String _playbackFailedWindowsMessage =
+    'Windows could not play this audio.';
+
 /// Converts an internal exception or backend error into text that is safe to
 /// render in the UI. The original error should still be sent to the app logger
 /// before this function is called when diagnostic detail is needed.
+///
+/// The `*Message` parameters carry the localized wording for the fixed
+/// fallbacks below; they default to the English strings so callers without a
+/// [BuildContext] keep working. Callers with a context should use
+/// `BuildContext.friendlyError`, which passes the localized versions.
 String userFacingErrorMessage(
   Object? error, {
   String fallback = defaultUserFacingErrorMessage,
+  String unableToConnectMessage = _unableToConnectMessage,
+  String requestTimedOutMessage = _requestTimedOutMessage,
+  String operationCancelledMessage = _operationCancelledMessage,
+  String playbackFailedMessage = _playbackFailedMessage,
+  String playbackFailedWindowsMessage = _playbackFailedWindowsMessage,
 }) {
   final safeFallback = fallback.trim().isEmpty
       ? defaultUserFacingErrorMessage
@@ -19,15 +42,45 @@ String userFacingErrorMessage(
   if (error is PlatformException) {
     final message = error.message?.trim();
     if (_isMeaningful(message)) {
-      return _sanitizeText(message!, fallback: safeFallback);
+      return _sanitizeText(
+        message!,
+        fallback: safeFallback,
+        unableToConnectMessage: unableToConnectMessage,
+        requestTimedOutMessage: requestTimedOutMessage,
+        operationCancelledMessage: operationCancelledMessage,
+        playbackFailedMessage: playbackFailedMessage,
+        playbackFailedWindowsMessage: playbackFailedWindowsMessage,
+      );
     }
-    return _messageFromCode(error.code, fallback: safeFallback);
+    return _messageFromCode(
+      error.code,
+      fallback: safeFallback,
+      operationCancelledMessage: operationCancelledMessage,
+    );
   }
 
-  return _sanitizeText(error.toString(), fallback: safeFallback);
+  return _sanitizeText(
+    error.toString(),
+    fallback: safeFallback,
+    unableToConnectMessage: unableToConnectMessage,
+    requestTimedOutMessage: requestTimedOutMessage,
+    operationCancelledMessage: operationCancelledMessage,
+    playbackFailedMessage: playbackFailedMessage,
+    playbackFailedWindowsMessage: playbackFailedWindowsMessage,
+  );
 }
 
-String _sanitizeText(String raw, {required String fallback}) {
+String _sanitizeText(
+  String raw, {
+  required String fallback,
+  String unableToConnectMessage = _unableToConnectMessage,
+  String requestTimedOutMessage = _requestTimedOutMessage,
+  // Accepted for forwarding to the recursive call below; this function
+  // itself reports cancellation through _messageFromCode.
+  String operationCancelledMessage = _operationCancelledMessage,
+  String playbackFailedMessage = _playbackFailedMessage,
+  String playbackFailedWindowsMessage = _playbackFailedWindowsMessage,
+}) {
   var message = raw.trim();
   if (!_isMeaningful(message)) return fallback;
 
@@ -43,9 +96,21 @@ String _sanitizeText(String raw, {required String fallback}) {
     final body = platformMatch.group(2)?.trim() ?? '';
     final parsedMessage = _platformMessage(body);
     if (_isMeaningful(parsedMessage)) {
-      return _sanitizeText(parsedMessage!, fallback: fallback);
+      return _sanitizeText(
+        parsedMessage!,
+        fallback: fallback,
+        unableToConnectMessage: unableToConnectMessage,
+        requestTimedOutMessage: requestTimedOutMessage,
+        operationCancelledMessage: operationCancelledMessage,
+        playbackFailedMessage: playbackFailedMessage,
+        playbackFailedWindowsMessage: playbackFailedWindowsMessage,
+      );
     }
-    return _messageFromCode(code, fallback: fallback);
+    return _messageFromCode(
+      code,
+      fallback: fallback,
+      operationCancelledMessage: operationCancelledMessage,
+    );
   }
 
   final lower = message.toLowerCase();
@@ -53,12 +118,12 @@ String _sanitizeText(String raw, {required String fallback}) {
       lower.contains('failed host lookup') ||
       lower.contains('connection refused') ||
       lower.contains('network is unreachable')) {
-    return 'Unable to connect. Check your internet connection.';
+    return unableToConnectMessage;
   }
   if (lower.contains('timeoutexception') ||
       lower.contains('timed out') ||
       lower.contains('timeout')) {
-    return 'The request timed out. Please try again.';
+    return requestTimedOutMessage;
   }
   if (lower.contains('missingpluginexception') ||
       lower.contains('no implementation found for method') ||
@@ -91,10 +156,29 @@ String _sanitizeText(String raw, {required String fallback}) {
         '',
       );
 
-  message = _stripLeadingWrappers(
-    message,
-  ).replaceAll(RegExp(r'\s+'), ' ').trim();
+  message = _stripLeadingWrappers(message)
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
   message = message.replaceFirst(RegExp(r'^[,;:\s]+'), '').trim();
+
+  // The player reports an unplayable track with this fixed sentence (the
+  // deck prefixes it with its exception type); show the localized version.
+  if (message == _playbackFailedMessage ||
+      message == 'Media3PlaybackException: $_playbackFailedMessage') {
+    return playbackFailedMessage;
+  }
+
+  // The Windows player reports an unplayable track with this fixed sentence.
+  // The deck appends its error code in parentheses when it has one, so match
+  // that form too; show the localized version either way.
+  if (message == _playbackFailedWindowsMessage ||
+      message ==
+          'WindowsMediaPlaybackException: $_playbackFailedWindowsMessage' ||
+      message.startsWith(
+        'WindowsMediaPlaybackException: $_playbackFailedWindowsMessage (',
+      )) {
+    return playbackFailedWindowsMessage;
+  }
 
   if (!_isMeaningful(message) ||
       message.toLowerCase().contains('platformexception')) {
@@ -134,7 +218,11 @@ String? _platformMessage(String body) {
   return _isMeaningful(candidate) ? candidate : null;
 }
 
-String _messageFromCode(String code, {required String fallback}) {
+String _messageFromCode(
+  String code, {
+  required String fallback,
+  String operationCancelledMessage = _operationCancelledMessage,
+}) {
   var normalized = code.trim().replaceAll(RegExp(r'''^["']|["']$'''), '');
   final lower = normalized.toLowerCase().replaceAll('-', '_');
   const genericCodes = {
@@ -155,7 +243,7 @@ String _messageFromCode(String code, {required String fallback}) {
   if (genericCodes.contains(lower) || RegExp(r'^\d+$').hasMatch(lower)) {
     return fallback;
   }
-  if (lower.contains('cancel')) return 'The operation was cancelled.';
+  if (lower.contains('cancel')) return operationCancelledMessage;
 
   normalized = lower
       .replaceFirst(RegExp(r'^(?:error|err)_'), '')
