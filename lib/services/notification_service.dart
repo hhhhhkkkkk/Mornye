@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -35,11 +36,11 @@ class NotificationService {
   }
 
   String get embeddingMetadataLabel =>
-      _l10n?.notifEmbeddingMetadata ?? 'Embedding metadata...';
+      _l10n?.notifEmbeddingMetadata ?? 'در حال درج فراداده…';
 
   String get libraryScanInterruptedMessage =>
       _l10n?.notifLibraryScanInterruptedBody ??
-      'The previous library scan was interrupted. Scan the folder again to continue. Your indexed tracks are still available.';
+      'اسکن قبلی کتابخانه نیمه‌کاره ماند. برای ادامه، پوشه را دوباره اسکن کنید. آهنگ‌های نمایه‌شده شما همچنان در دسترس هستند.';
 
   static const String libraryScanWorkKind = 'library_scan';
   static const String updateDownloadWorkKind = 'app_update';
@@ -77,7 +78,7 @@ class NotificationService {
 
   Future<void> beginLibraryScanWork() => beginBackgroundWork(
     libraryScanWorkKind,
-    title: _l10n?.notifScanningLibrary ?? 'Scanning local library',
+    title: _l10n?.notifScanningLibrary ?? 'در حال اسکن کتابخانه محلی',
   );
 
   /// Each upload owns its lease, so finishing one cannot stop another.
@@ -89,7 +90,7 @@ class NotificationService {
       kind,
       title:
           _l10n?.linkHandoffSending(desktopName) ??
-          'Sending this song to $desktopName...',
+          'در حال ارسال این آهنگ به $desktopName…',
     );
     var released = false;
     return () async {
@@ -105,7 +106,7 @@ class NotificationService {
     final kind = 'network_edit_${_networkEditSequence++}';
     await beginBackgroundWork(
       kind,
-      title: _l10n?.networkEditSaving ?? 'Saving to network storage',
+      title: _l10n?.networkEditSaving ?? 'در حال ذخیره در حافظهٔ شبکه',
     );
     var released = false;
     return () async {
@@ -120,7 +121,7 @@ class NotificationService {
         updateDownloadWorkKind,
         title:
             _l10n?.notifDownloadingUpdate(version) ??
-            'Downloading ${AppInfo.appName} v$version',
+            'در حال دانلود ${AppInfo.appName} v$version',
       );
 
   Future<bool> _showInBackgroundWork(
@@ -413,7 +414,7 @@ class NotificationService {
     await _showSafely(
       id: downloadProgressId,
       title:
-          _l10n?.notifDownloadingTrack(trackName) ?? 'Downloading $trackName',
+          _l10n?.notifDownloadingTrack(trackName) ?? 'در حال دانلود $trackName',
       body: '$artistName • $percentage%',
       details: _details(progress: percentage),
     );
@@ -428,9 +429,11 @@ class NotificationService {
 
     await _showSafely(
       id: downloadProgressId,
-      title: _l10n?.notifFinalizingTrack(trackName) ?? 'Finalizing $trackName',
+      title:
+          _l10n?.notifFinalizingTrack(trackName) ??
+          'در حال نهایی‌سازی $trackName',
       body:
-          '$artistName • ${_l10n?.notifEmbeddingMetadata ?? 'Embedding metadata...'}',
+          '$artistName • ${_l10n?.notifEmbeddingMetadata ?? 'در حال درج فراداده…'}',
       details: _details(progress: 100),
     );
   }
@@ -449,13 +452,13 @@ class NotificationService {
     if (alreadyInLibrary) {
       title = completedCount != null && totalCount != null
           ? (_l10n?.notifAlreadyInLibraryCount(completedCount, totalCount) ??
-                'Already in Library ($completedCount/$totalCount)')
-          : (_l10n?.notifAlreadyInLibrary ?? 'Already in Library');
+                'قبلاً در کتابخانه موجود است ($completedCount/$totalCount)')
+          : (_l10n?.notifAlreadyInLibrary ?? 'قبلاً در کتابخانه موجود است');
     } else {
       title = completedCount != null && totalCount != null
           ? (_l10n?.notifDownloadCompleteCount(completedCount, totalCount) ??
-                'Download Complete ($completedCount/$totalCount)')
-          : (_l10n?.notifDownloadComplete ?? 'Download Complete');
+                'دانلود کامل شد ($completedCount/$totalCount)')
+          : (_l10n?.notifDownloadComplete ?? 'دانلود کامل شد');
     }
 
     await _showSafely(
@@ -480,13 +483,13 @@ class NotificationService {
 
     final title = failedCount > 0
         ? (_l10n?.notifDownloadsFinished(completedCount, failedCount) ??
-              'Downloads Finished ($completedCount done, $failedCount failed)')
-        : (_l10n?.notifAllDownloadsComplete ?? 'All Downloads Complete');
+              'دانلودها تمام شد ($completedCount موفق، $failedCount ناموفق)')
+        : (_l10n?.notifAllDownloadsComplete ?? 'همه دانلودها کامل شد');
     final body = failedCount > 0
         ? (_l10n?.notifDownloadsFinishedBody(completedCount, failedCount) ??
-              '$completedCount downloaded, $failedCount failed')
+              '$completedCount آهنگ دانلود شد، $failedCount ناموفق')
         : (_l10n?.notifTracksDownloadedSuccess(completedCount) ??
-              '$completedCount tracks downloaded successfully');
+              '$completedCount آهنگ با موفقیت دانلود شد');
 
     await _showSafely(
       id: downloadProgressId,
@@ -508,15 +511,13 @@ class NotificationService {
     if (!_isInitialized) await initialize();
     unawaited(HapticFeedback.mediumImpact());
 
-    final title =
-        _l10n?.notifVerificationRequiredTitle ?? 'Verification required';
+    final title = _l10n?.notifVerificationRequiredTitle ?? 'تأیید لازم است';
     final name = extensionName?.trim() ?? '';
     final body = name.isEmpty
         ? _l10n?.notifVerificationRequiredBody ??
-              'Open the app to complete verification and resume downloads'
+              'برای تکمیل تأیید و ادامه دانلودها، برنامه را باز کنید'
         : _l10n?.notifVerificationRequiredBodyNamed(name) ??
-              'Open the app to complete the $name verification and resume '
-                  'downloads';
+              'برنامه را باز کنید تا تأیید $name را کامل کنید و دانلودها ادامه یابند';
 
     await _showSafely(
       id: verificationRequiredId,
@@ -544,10 +545,10 @@ class NotificationService {
     if (canceledCount <= 0) return;
     unawaited(HapticFeedback.lightImpact());
 
-    final title = _l10n?.notifDownloadsCanceledTitle ?? 'Downloads canceled';
+    final title = _l10n?.notifDownloadsCanceledTitle ?? 'دانلودها لغو شد';
     final body =
         _l10n?.notifDownloadsCanceledBody(canceledCount) ??
-        '$canceledCount downloads canceled by user';
+        '$canceledCount دانلود توسط کاربر لغو شد';
 
     await _showSafely(
       id: downloadProgressId,
@@ -581,13 +582,13 @@ class NotificationService {
                 totalFiles,
                 percentage,
               ) ??
-              '$scannedFiles/$totalFiles files • $percentage%')
+              '$scannedFiles/$totalFiles فایل • $percentage%')
         : (_l10n?.notifLibraryScanProgressNoTotal(scannedFiles) ??
-              '$scannedFiles files scanned');
+              '$scannedFiles فایل اسکن شد');
     final body = (currentFile != null && currentFile.isNotEmpty)
         ? '$progressBody\n$currentFile'
         : progressBody;
-    final title = _l10n?.notifScanningLibrary ?? 'Scanning local library';
+    final title = _l10n?.notifScanningLibrary ?? 'در حال اسکن کتابخانه محلی';
     if (await _showInBackgroundWork(
       libraryScanWorkKind,
       title: title,
@@ -616,21 +617,21 @@ class NotificationService {
     if (excludedDownloadedCount > 0) {
       extras.add(
         _l10n?.notifLibraryScanExcluded(excludedDownloadedCount) ??
-            '$excludedDownloadedCount excluded',
+            '$excludedDownloadedCount مورد مستثنا شد',
       );
     }
     if (errorCount > 0) {
       extras.add(
-        _l10n?.notifLibraryScanErrors(errorCount) ?? '$errorCount errors',
+        _l10n?.notifLibraryScanErrors(errorCount) ?? '$errorCount خطا',
       );
     }
     final suffix = extras.isEmpty ? '' : ' (${extras.join(', ')})';
 
     await _showSafely(
       id: libraryScanId,
-      title: _l10n?.notifLibraryScanComplete ?? 'Library scan complete',
+      title: _l10n?.notifLibraryScanComplete ?? 'اسکن کتابخانه کامل شد',
       body:
-          '${_l10n?.notifLibraryScanCompleteBody(totalTracks) ?? '$totalTracks tracks indexed'}$suffix',
+          '${_l10n?.notifLibraryScanCompleteBody(totalTracks) ?? '$totalTracks آهنگ نمایه شد'}$suffix',
       details: _details(library: true),
     );
   }
@@ -640,7 +641,7 @@ class NotificationService {
 
     await _showSafely(
       id: libraryScanId,
-      title: _l10n?.notifLibraryScanFailed ?? 'Library scan failed',
+      title: _l10n?.notifLibraryScanFailed ?? 'اسکن کتابخانه ناموفق بود',
       body: message,
       details: _details(library: true),
     );
@@ -651,8 +652,8 @@ class NotificationService {
 
     await _showSafely(
       id: libraryScanId,
-      title: _l10n?.notifLibraryScanCancelled ?? 'Library scan cancelled',
-      body: _l10n?.notifLibraryScanStopped ?? 'Scan stopped before completion.',
+      title: _l10n?.notifLibraryScanCancelled ?? 'اسکن کتابخانه لغو شد',
+      body: _l10n?.notifLibraryScanStopped ?? 'اسکن پیش از تکمیل متوقف شد.',
       details: _details(library: true),
     );
   }
@@ -662,11 +663,11 @@ class NotificationService {
 
     await _showSafely(
       id: libraryScanId,
-      title: _l10n?.notifLibraryScanPaused ?? 'Library scan paused',
+      title:
+          _l10n?.notifLibraryScanPaused ?? 'اسکن کتابخانه به‌طور موقت متوقف شد',
       body:
           _l10n?.notifLibraryScanPausedBody(scannedFiles) ??
-          '$scannedFiles files scanned. Resume in Local Library settings to '
-              'continue from here.',
+          '$scannedFiles فایل اسکن شد. برای ادامه از همین‌جا، در تنظیمات کتابخانه محلی ادامه دهید.',
       details: _details(library: true),
     );
   }
@@ -689,7 +690,7 @@ class NotificationService {
     final totalMB = formatMegabytes(total);
     final title =
         _l10n?.notifDownloadingUpdate(version) ??
-        'Downloading ${AppInfo.appName} v$version';
+        'در حال دانلود ${AppInfo.appName} v$version';
     final body =
         _l10n?.notifUpdateProgress(receivedMB, totalMB, percentage) ??
         '$receivedMB / $totalMB MB • $percentage%';
@@ -715,10 +716,10 @@ class NotificationService {
 
     await _showSafely(
       id: updateDownloadId,
-      title: _l10n?.notifUpdateReady ?? 'Update Ready',
+      title: _l10n?.notifUpdateReady ?? 'به‌روزرسانی آماده است',
       body:
           _l10n?.notifUpdateReadyBody(version) ??
-          '${AppInfo.appName} v$version downloaded. Tap to install.',
+          '${AppInfo.appName} v$version دانلود شد. برای نصب ضربه بزنید.',
       details: _details(
         playSound: true,
         presentBadge: true,
@@ -732,10 +733,10 @@ class NotificationService {
 
     await _showSafely(
       id: updateDownloadId,
-      title: _l10n?.notifUpdateFailed ?? 'Update Failed',
+      title: _l10n?.notifUpdateFailed ?? 'به‌روزرسانی ناموفق بود',
       body:
           _l10n?.notifUpdateFailedBody ??
-          'Could not download update. Try again later.',
+          'دانلود به‌روزرسانی ممکن نشد. بعداً دوباره امتحان کنید.',
       details: _details(playSound: true),
     );
   }
@@ -754,7 +755,7 @@ class NotificationService {
     final content = newEpisodesContent(
       episodes,
       countLabel: (count) =>
-          _l10n?.notifNewEpisodes(count) ?? '$count new episodes',
+          _l10n?.notifNewEpisodes(count) ?? '$count قسمت جدید',
     );
 
     await _showSafely(

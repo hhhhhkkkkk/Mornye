@@ -160,7 +160,7 @@ class DonateConfig {
     return DonateConfig(
       enabled: json['enabled'] as bool? ?? true,
       title: _readString(json['title']).isEmpty
-          ? 'Support ${AppInfo.appName}'
+          ? 'حمایت از مورنی'
           : _mobileDonationText(_readString(json['title'])),
       methods: methods.isEmpty ? DonateConfig.fallback().methods : methods,
       supporters: _readStringList(
@@ -180,7 +180,7 @@ class DonateConfig {
   factory DonateConfig.fallback() {
     return const DonateConfig(
       enabled: true,
-      title: 'Support ${AppInfo.appName}',
+      title: 'حمایت از مورنی',
       methods: [
         DonateMethod(
           id: 'kofi',
