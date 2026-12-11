@@ -18,8 +18,16 @@ const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
 extension AppLocalizationsX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 
-  String friendlyError(
-    Object? error, {
-    String fallback = defaultUserFacingErrorMessage,
-  }) => userFacingErrorMessage(error, fallback: fallback);
+  /// Like [userFacingErrorMessage], but with the app's localized wording
+  /// for the fixed fallbacks, so errors read in the user's language.
+  String friendlyError(Object? error, {String? fallback}) =>
+      userFacingErrorMessage(
+        error,
+        fallback: fallback ?? l10n.errorGeneric,
+        unableToConnectMessage: l10n.errorUnableToConnect,
+        requestTimedOutMessage: l10n.errorRequestTimedOut,
+        operationCancelledMessage: l10n.errorOperationCancelled,
+        playbackFailedMessage: l10n.errorPlaybackFailed,
+        playbackFailedWindowsMessage: l10n.errorPlaybackFailedWindows,
+      );
 }
