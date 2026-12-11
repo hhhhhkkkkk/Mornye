@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/constants/app_info.dart';
@@ -589,9 +591,7 @@ class RepoNotifier extends Notifier<RepoState> {
     final cacheDir = _cacheDir ?? (await getApplicationCacheDirectory()).path;
     await initialize(cacheDir);
     if (!state.isInitialized) {
-      throw StateError(
-        state.error ?? 'Extension repository initialization failed',
-      );
+      throw StateError(state.error ?? 'راه‌اندازی مخزن افزونه ناموفق بود');
     }
   }
 
@@ -685,9 +685,9 @@ class RepoNotifier extends Notifier<RepoState> {
       _runSerialized(() async {
         await _ensureInitializedForChange();
         var next = state.registryUrls;
-        final missing = normalizeRegistryUrls(
-          urls,
-        ).where((url) => !next.contains(url)).toList();
+        final missing = normalizeRegistryUrls(urls)
+            .where((url) => !next.contains(url))
+            .toList();
         if (missing.isEmpty) return;
         try {
           await PlatformBridge.setRepoRegistryUrls([...next, ...missing]);
