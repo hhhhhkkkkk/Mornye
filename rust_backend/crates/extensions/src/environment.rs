@@ -724,13 +724,29 @@ pub fn compare_versions(first: &str, second: &str) -> Comparison {
             .strip_prefix('v')
             .unwrap_or(version)
             .split('.')
-            .map(|part| {
-                part.parse()
+            .flat_map(|part| {
+                // A dotted component may carry a suffix such as "-fa2"
+                // (e.g. "23-fa2"). Compare the numeric head first, then the
+                // trailing number of the suffix, so "2.3.22-fa1" <
+                // "2.3.23-fa2" and "2.3.22-fa1" < "2.3.22-fa2". Without this
+                // the whole component failed to parse as a number and
+                // collapsed to 0, making every "-fa" version compare equal.
+                let (head, suffix) = match part.split_once('-') {
+                    Some((head, suffix)) => (head, suffix),
+                    None => (part, ""),
+                };
+                let head_num = head
+                    .parse()
                     .unwrap_or_else(|error: std::num::ParseIntError| match error.kind() {
                         std::num::IntErrorKind::PosOverflow => isize::MAX,
                         std::num::IntErrorKind::NegOverflow => isize::MIN,
                         _ => 0,
-                    })
+                    });
+                let suffix_num = suffix
+                    .trim_start_matches(|c: char| !c.is_ascii_digit())
+                    .parse::<isize>()
+                    .unwrap_or(0);
+                [head_num, suffix_num]
             })
     }
     let mut first = parts(first);
@@ -750,6 +766,24 @@ pub fn compare_versions(first: &str, second: &str) -> Comparison {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compare_versions_orders_fa_suffixes() {
+        assert_eq!(
+            compare_versions("2.3.23-fa2", "2.3.22-fa1"),
+            Comparison::Greater
+        );
+        assert_eq!(
+            compare_versions("2.3.22-fa2", "2.3.22-fa1"),
+            Comparison::Greater
+        );
+        assert_eq!(
+            compare_versions("2.3.22-fa1", "2.3.22-fa1"),
+            Comparison::Equal
+        );
+        assert_eq!(compare_versions("1.5.10", "1.5.9"), Comparison::Greater);
+        assert_eq!(compare_versions("5.5.1", "5.3.0"), Comparison::Greater);
+    }
 
     #[test]
     fn deferred_preview_extensions_require_this_app_build() {
