@@ -24,7 +24,7 @@ List<String> _presetLabels(BuildContext context) => [
 ];
 
 String _preview(String label, String separator) =>
-    formatMetadataTagValue('$label A, $label B', separator);
+    formatMetadataTagValue('$label الف، $label ب', separator);
 
 class MetadataSeparatorSettingsPage extends ConsumerWidget {
   const MetadataSeparatorSettingsPage({super.key});
@@ -225,7 +225,7 @@ class _SeparatorPickerState extends State<_SeparatorPicker> {
         _selected != null ||
         (separator.isNotEmpty &&
             MetadataSeparators.validSeparator(separator) == separator);
-    final example = '${widget.label} A, ${widget.label} B';
+    final example = '${widget.label} الف، ${widget.label} ب';
     return SingleChildScrollView(
       controller: widget.scrollController,
       child: Padding(
