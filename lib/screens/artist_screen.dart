@@ -431,7 +431,7 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
           );
           listeners = artistData['listeners'] as int?;
         } else {
-          throw StateError('Failed to load artist metadata from extension');
+          throw StateError(context.l10n.artistMetadataLoadFailed);
         }
       }
 

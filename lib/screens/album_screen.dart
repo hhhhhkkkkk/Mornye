@@ -218,7 +218,7 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
         final url = 'https://open.spotify.com/album/${widget.albumId}';
         final result = await PlatformBridge.handleURLWithExtension(url);
         if (result == null || result['tracks'] == null) {
-          throw StateError('Failed to load album metadata from extension');
+          throw StateError(context.l10n.albumMetadataLoadFailed);
         }
 
         _applyAlbumMetadata(
@@ -842,9 +842,8 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
     );
     return SliverPadding(
       // A disc label brings its own space above the first run.
-      padding: EdgeInsets.symmetric(
-        horizontal: wideListInset(context),
-      ).copyWith(top: hasMultipleDiscs ? 0 : collectionRunTopGap(context)),
+      padding: EdgeInsets.symmetric(horizontal: wideListInset(context))
+          .copyWith(top: hasMultipleDiscs ? 0 : collectionRunTopGap(context)),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate((context, index) {
           final track = tracks[index];

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math';
+
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/app_tokens.dart';
@@ -663,7 +664,10 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
         HeaderMetaItem(
           context.l10n.downloadedAlbumDownloadedCount(tracks.length),
         ),
-        if (totalMinutes > 0) HeaderMetaItem('$totalMinutes min'),
+        if (totalMinutes > 0)
+          HeaderMetaItem(
+            context.l10n.downloadedAlbumTotalMinutes(totalMinutes),
+          ),
         if (commonQuality != null && commonQuality.isNotEmpty)
           HeaderMetaItem(commonQuality, icon: Icons.graphic_eq),
       ],
@@ -740,9 +744,8 @@ class _DownloadedAlbumScreenState extends ConsumerState<DownloadedAlbumScreen>
     if (isDesktopPlatform) return _buildDesktopTable(context, tracks);
     if (discMap.length <= 1) {
       return SliverPadding(
-        padding: EdgeInsets.symmetric(
-          horizontal: wideListInset(context),
-        ).copyWith(top: collectionRunTopGap(context)),
+        padding: EdgeInsets.symmetric(horizontal: wideListInset(context))
+            .copyWith(top: collectionRunTopGap(context)),
         sliver: SliverList(
           delegate: SliverChildBuilderDelegate((context, index) {
             final track = tracks[index];

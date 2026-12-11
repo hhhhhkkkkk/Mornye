@@ -166,10 +166,8 @@ class _ShareCardHeading extends StatelessWidget {
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        fontWeight: FontWeight.w700,
-        color: Colors.white,
-      ),
+      style: Theme.of(context).textTheme.titleSmall
+          ?.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
     ),
   );
 }
@@ -274,7 +272,7 @@ class _RewindShareSheetState extends State<_RewindShareSheet> {
         fileName: 'mornye_rewind_card.png',
         opaque: true,
       );
-      if (file == null) throw StateError('Card could not be captured');
+      if (file == null) throw StateError('کارت ذخیره نشد');
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'image/png')],
@@ -330,9 +328,8 @@ class _RewindShareSheetState extends State<_RewindShareSheet> {
                 child: Text(
                   notice,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: Theme.of(context).colorScheme.error),
                 ),
               ),
               const SizedBox(height: 8),

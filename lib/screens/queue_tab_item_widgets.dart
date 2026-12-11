@@ -174,9 +174,8 @@ extension _QueueTabItemWidgets on _QueueTabState {
                       artistId: item.track.artistId,
                       coverUrl: item.track.coverUrl,
                       extensionId: item.track.source,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),
                     if (item.status == DownloadStatus.downloading) ...[
                       const SizedBox(height: 5),
@@ -216,9 +215,8 @@ extension _QueueTabItemWidgets on _QueueTabState {
                         '${context.l10n.networkUploading}${item.bytesTotal > 0 ? ' • ${(100 * item.bytesReceived / item.bytesTotal).round()}%' : ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.primary,
-                        ),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: colorScheme.primary),
                       ),
                     ],
                     if (item.status == DownloadStatus.failed) ...[
@@ -534,10 +532,39 @@ extension _QueueTabItemWidgets on _QueueTabState {
         raw.substring(notFoundOnProviderPrefix.length),
       );
     }
+    // The model keeps these as fixed English sentinels; translate each one
+    // for display so the same failure reads Persian everywhere it is shown.
+    switch (raw) {
+      case 'Song not found on any service':
+        return context.l10n.downloadErrorNotFoundAnyService;
+      case 'Service rate limit reached. Wait before retrying.':
+        return context.l10n.downloadErrorRateLimit;
+      case 'Connection failed, check your internet':
+        return context.l10n.downloadErrorConnectionFailed;
+      case 'Cannot write to folder, check storage permission':
+        return context.l10n.downloadErrorCannotWriteFolder;
+      case 'Verification required. Open the extension and complete the security check.':
+        return context.l10n.downloadErrorVerificationRequired;
+      case 'An error occurred':
+        return context.l10n.errorGeneric;
+      case 'Download failed':
+        return context.l10n.updateDownloadFailed;
+    }
     return context.friendlyError(
-      raw,
+      _retryAfterLocalized(context, raw),
       fallback: context.l10n.updateDownloadFailed,
     );
+  }
+
+  /// A failed download carries when to retry as a machine-readable suffix
+  /// (" retry-after: N"). The model keeps it English so the rate-limit
+  /// backoff can parse the seconds from it; render it in Persian here.
+  String _retryAfterLocalized(BuildContext context, String raw) {
+    final retryAfter = RegExp(r' retry-after: (\d+)$').firstMatch(raw);
+    if (retryAfter == null) return raw;
+    final seconds = int.parse(retryAfter.group(1)!);
+    return '${raw.substring(0, retryAfter.start)}'
+        '${context.l10n.downloadErrorRetryAfterSuffix(seconds)}';
   }
 
   Widget _buildDownloadFailureMessage(
@@ -550,9 +577,8 @@ extension _QueueTabItemWidgets on _QueueTabState {
         _localizedDownloadError(context, _downloadErrorForDisplay(item)),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: colorScheme.error),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: colorScheme.error),
       );
     }
 
@@ -1579,9 +1605,8 @@ extension _QueueTabItemWidgets on _QueueTabState {
             ClickableArtistName(
               artistName: item.artistName,
               coverUrl: item.coverUrl,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: textColor),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: textColor),
             ),
             const SizedBox(height: 2),
             Row(
@@ -1607,9 +1632,8 @@ extension _QueueTabItemWidgets on _QueueTabState {
                     dateStr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelSmall?.copyWith(color: textColor),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: textColor),
                   ),
                 ),
                 if (quality != null && quality.isNotEmpty) ...[
@@ -1879,9 +1903,8 @@ extension _QueueTabItemWidgets on _QueueTabState {
       subtitle: ClickableArtistName(
         artistName: item.artistName,
         coverUrl: item.coverUrl,
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: colorScheme.onSurfaceVariant),
       ),
     );
   }

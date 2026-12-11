@@ -76,7 +76,7 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
       );
       final json = result['concert'];
       if (json is! Map<String, dynamic>) {
-        throw const FormatException('Missing concert');
+        throw const FormatException('کنسرت پیدا نشد');
       }
       final detail = ConcertDetail.fromJson(json);
       if (mounted) setState(() => _detail = detail);
@@ -237,9 +237,9 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
                             width: 64,
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainer,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainer,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.white24),
                             ),
@@ -558,9 +558,8 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
               venue,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: desktopDetailSubtitleStyle(
-                context,
-              ).copyWith(color: scheme.onSurfaceVariant),
+              style: desktopDetailSubtitleStyle(context)
+                  .copyWith(color: scheme.onSurfaceVariant),
             ),
             meta: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1113,7 +1112,7 @@ class _ConcertDetailScreenState extends State<ConcertDetailScreen> {
     }
   }
 
-  void _error(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _error(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 }

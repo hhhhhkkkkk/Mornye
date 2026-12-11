@@ -353,7 +353,8 @@ class _LyricsShareScreenState extends State<LyricsShareScreen> {
       fileName: 'mornye_lyrics.png',
       opaque: true,
     );
-    if (file == null) throw StateError('Card could not be captured');
+    if (file == null)
+      throw StateError(context.l10n.lyricsShareCardCaptureFailed);
     return file;
   }
 
@@ -1026,9 +1027,8 @@ class _StylePane extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final label = Theme.of(context).textTheme.titleSmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
+    final label = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     Widget group(String title, Widget choice) => Padding(
       padding: EdgeInsets.only(bottom: tokens.gapMd),
       child: Column(
