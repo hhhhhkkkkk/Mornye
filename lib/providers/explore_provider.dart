@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -523,14 +524,14 @@ class ExploreNotifier extends Notifier<ExploreState> {
       if (result == null) {
         state = state.copyWith(
           isLoading: false,
-          error: 'Failed to fetch home feed',
+          error: 'دریافت خوراک خانه ناموفق بود',
         );
         return;
       }
 
       final success = result['success'] as bool? ?? false;
       if (!success) {
-        final error = result['error'] as String? ?? 'Unknown error';
+        final error = result['error'] as String? ?? 'خطای نامشخص';
         state = state.copyWith(isLoading: false, error: error);
         return;
       }
