@@ -136,7 +136,7 @@ class DownloadResult extends MapBase<String, dynamic> {
 
 class DownloadFailure {
   DownloadFailure(DownloadResult result)
-    : message = result['error'] as String? ?? 'Download failed',
+    : message = result['error'] as String? ?? 'دانلود ناموفق بود',
       backendType = result['error_type'] as String? ?? 'unknown',
       retryAfterSeconds = readPositiveInt(result['retry_after_seconds']),
       providersTried = readPositiveInt(result['providers_tried']),
