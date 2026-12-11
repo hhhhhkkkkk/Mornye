@@ -6525,6 +6525,113 @@
       }
     }
   },
+  "errorGeneric": "The operation could not be completed. Please try again.",
+  "@errorGeneric": {
+    "description": "Generic fallback when an operation fails and no better message exists"
+  },
+  "errorUnableToConnect": "Unable to connect. Check your internet connection.",
+  "@errorUnableToConnect": {
+    "description": "Shown when an error looks like a network or host lookup failure"
+  },
+  "errorRequestTimedOut": "The request timed out. Please try again.",
+  "@errorRequestTimedOut": {
+    "description": "Shown when an error looks like a timeout"
+  },
+  "errorOperationCancelled": "The operation was cancelled.",
+  "@errorOperationCancelled": {
+    "description": "Shown when an error code reports cancellation"
+  },
+  "errorPlaybackFailed": "Android could not play this audio.",
+  "@errorPlaybackFailed": {
+    "description": "Fallback when the Android player reports it cannot play the audio"
+  },
+  "errorPlaybackFailedWindows": "Windows could not play this audio.",
+  "@errorPlaybackFailedWindows": {
+    "description": "Fallback when the Windows player reports it cannot play the audio"
+  },
+  "downloadErrorNotFoundAnyService": "Song not found on any service",
+  "@downloadErrorNotFoundAnyService": {
+    "description": "Download error when no download service had a match for the song"
+  },
+  "downloadErrorRateLimit": "Service rate limit reached. Wait before retrying.",
+  "@downloadErrorRateLimit": {
+    "description": "Download error when the service rate limit was reached"
+  },
+  "downloadErrorConnectionFailed": "Connection failed, check your internet",
+  "@downloadErrorConnectionFailed": {
+    "description": "Download error when the connection failed"
+  },
+  "downloadErrorCannotWriteFolder": "Cannot write to folder, check storage permission",
+  "@downloadErrorCannotWriteFolder": {
+    "description": "Download error when the download folder cannot be written to"
+  },
+  "downloadErrorVerificationRequired": "Verification required. Open the extension and complete the security check.",
+  "@downloadErrorVerificationRequired": {
+    "description": "Download error when the extension needs a security check completed"
+  },
+  "downloadErrorRetryAfterSuffix": " retry-after: {seconds}",
+  "@downloadErrorRetryAfterSuffix": {
+    "description": "Suffix shown after a download error when the service says when to retry; the number is the wait in seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadServiceRecommended": "Recommended",
+  "@downloadServiceRecommended": {
+    "description": "Marker for the recommended download service in the download sheet"
+  },
+  "donateTitle": "Donate",
+  "@donateTitle": {
+    "description": "Title of the Donate page"
+  },
+  "donateLinksUnavailable": "Donation links are currently unavailable.",
+  "@donateLinksUnavailable": {
+    "description": "Shown on the Donate page when donation links are disabled"
+  },
+  "donateRecentSupporters": "Recent Supporters",
+  "@donateRecentSupporters": {
+    "description": "Section title for recent supporters on the Donate page"
+  },
+  "donateNoRecentSupporters": "No recent supporters to show.",
+  "@donateNoRecentSupporters": {
+    "description": "Shown on the Donate page when there are no recent supporters"
+  },
+  "donateThankYou": "Thank you for your generosity!",
+  "@donateThankYou": {
+    "description": "Thank-you line under Recent Supporters on the Donate page"
+  },
+  "donateGoodToKnow": "Good to Know",
+  "@donateGoodToKnow": {
+    "description": "Section title for donation notes on the Donate page"
+  },
+  "donateGoalReached": "Goal reached",
+  "@donateGoalReached": {
+    "description": "Shown when a monthly donation goal is reached"
+  },
+  "albumMetadataLoadFailed": "Failed to load album metadata from extension",
+  "@albumMetadataLoadFailed": {
+    "description": "Error when album metadata cannot be loaded from the extension"
+  },
+  "artistMetadataLoadFailed": "Failed to load artist metadata from extension",
+  "@artistMetadataLoadFailed": {
+    "description": "Error when artist metadata cannot be loaded from the extension"
+  },
+  "downloadedAlbumTotalMinutes": "{minutes} min",
+  "@downloadedAlbumTotalMinutes": {
+    "description": "Total length of a downloaded album in the header",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "aboutContributorBackendResources": "Provided many APIs and backend resources. A huge help for the project!",
+  "@aboutContributorBackendResources": {
+    "description": "About page description for contributor Ruubiiiii"
+  },
   "downloadFilenameDescription": "Use {artist}, {title}, {album}, {track}, {year}, {date}, {disc} as placeholders.",
   "@downloadFilenameDescription": {
     "description": "Description shown in filename format editor"
@@ -13439,6 +13546,10 @@
   },
   "lyricsShareAction": "Share",
   "lyricsShareError": "Couldn't create the lyrics image",
+  "lyricsShareCardCaptureFailed": "Card could not be captured",
+  "@lyricsShareCardCaptureFailed": {
+    "description": "Error when the lyrics share card cannot be rendered to an image"
+  },
   "lyricsShareBackgroundArtwork": "Artwork",
   "lyricsShareBackgroundColor": "Cover color",
   "lyricsShareBackgroundDark": "Dark",

@@ -6636,6 +6636,113 @@
       }
     }
   },
+  "errorGeneric": "عملیات کامل نشد. دوباره تلاش کنید.",
+  "@errorGeneric": {
+    "description": "Generic fallback when an operation fails and no better message exists"
+  },
+  "errorUnableToConnect": "نمی‌توان متصل شد. اتصال اینترنت را بررسی کنید.",
+  "@errorUnableToConnect": {
+    "description": "Shown when an error looks like a network or host lookup failure"
+  },
+  "errorRequestTimedOut": "زمان درخواست تمام شد. دوباره تلاش کنید.",
+  "@errorRequestTimedOut": {
+    "description": "Shown when an error looks like a timeout"
+  },
+  "errorOperationCancelled": "عملیات لغو شد.",
+  "@errorOperationCancelled": {
+    "description": "Shown when an error code reports cancellation"
+  },
+  "errorPlaybackFailed": "اندروید نتوانست این صدا را پخش کند.",
+  "@errorPlaybackFailed": {
+    "description": "Fallback when the Android player reports it cannot play the audio"
+  },
+  "errorPlaybackFailedWindows": "ویندوز نتوانست این صدا را پخش کند.",
+  "@errorPlaybackFailedWindows": {
+    "description": "Fallback when the Windows player reports it cannot play the audio"
+  },
+  "downloadErrorNotFoundAnyService": "آهنگ در هیچ سرویسی پیدا نشد",
+  "@downloadErrorNotFoundAnyService": {
+    "description": "Download error when no download service had a match for the song"
+  },
+  "downloadErrorRateLimit": "محدودیت سرویس رسیده است. کمی صبر کنید و دوباره تلاش کنید.",
+  "@downloadErrorRateLimit": {
+    "description": "Download error when the service rate limit was reached"
+  },
+  "downloadErrorConnectionFailed": "اتصال ناموفق بود، اینترنت را بررسی کنید",
+  "@downloadErrorConnectionFailed": {
+    "description": "Download error when the connection failed"
+  },
+  "downloadErrorCannotWriteFolder": "نمی‌توان در پوشه نوشت، دسترسی حافظه را بررسی کنید",
+  "@downloadErrorCannotWriteFolder": {
+    "description": "Download error when the download folder cannot be written to"
+  },
+  "downloadErrorVerificationRequired": "نیاز به تأیید است. افزونه را باز کنید و بررسی امنیتی را کامل کنید.",
+  "@downloadErrorVerificationRequired": {
+    "description": "Download error when the extension needs a security check completed"
+  },
+  "downloadErrorRetryAfterSuffix": " تلاش دوباره بعد از {seconds} ثانیه",
+  "@downloadErrorRetryAfterSuffix": {
+    "description": "Suffix shown after a download error when the service says when to retry; the number is the wait in seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadServiceRecommended": "پیشنهادی",
+  "@downloadServiceRecommended": {
+    "description": "Marker for the recommended download service in the download sheet"
+  },
+  "donateTitle": "حمایت مالی",
+  "@donateTitle": {
+    "description": "Title of the Donate page"
+  },
+  "donateLinksUnavailable": "پیوندهای حمایت مالی در حال حاضر در دسترس نیست.",
+  "@donateLinksUnavailable": {
+    "description": "Shown on the Donate page when donation links are disabled"
+  },
+  "donateRecentSupporters": "حامیان اخیر",
+  "@donateRecentSupporters": {
+    "description": "Section title for recent supporters on the Donate page"
+  },
+  "donateNoRecentSupporters": "حامی تازه‌ای برای نمایش نیست.",
+  "@donateNoRecentSupporters": {
+    "description": "Shown on the Donate page when there are no recent supporters"
+  },
+  "donateThankYou": "از سخاوت شما سپاسگزاریم!",
+  "@donateThankYou": {
+    "description": "Thank-you line under Recent Supporters on the Donate page"
+  },
+  "donateGoodToKnow": "خوب است بدانید",
+  "@donateGoodToKnow": {
+    "description": "Section title for donation notes on the Donate page"
+  },
+  "donateGoalReached": "به هدف رسیدیم",
+  "@donateGoalReached": {
+    "description": "Shown when a monthly donation goal is reached"
+  },
+  "albumMetadataLoadFailed": "بارگذاری اطلاعات آلبوم از افزونه ناموفق بود",
+  "@albumMetadataLoadFailed": {
+    "description": "Error when album metadata cannot be loaded from the extension"
+  },
+  "artistMetadataLoadFailed": "بارگذاری اطلاعات خواننده از افزونه ناموفق بود",
+  "@artistMetadataLoadFailed": {
+    "description": "Error when artist metadata cannot be loaded from the extension"
+  },
+  "downloadedAlbumTotalMinutes": "{minutes} دقیقه",
+  "@downloadedAlbumTotalMinutes": {
+    "description": "Total length of a downloaded album in the header",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "aboutContributorBackendResources": "APIها و منابع بک‌اند زیادی فراهم کرد. کمک بزرگی به پروژه بود!",
+  "@aboutContributorBackendResources": {
+    "description": "About page description for contributor Ruubiiiii"
+  },
   "downloadFilenameDescription": "از {artist}، {title}، {album}، {track}، {year}، {date} و {disc} به‌عنوان جای‌نگهدار استفاده کنید.",
   "@downloadFilenameDescription": {
     "description": "Description shown in filename format editor"
@@ -13719,6 +13826,10 @@
   },
   "lyricsShareAction": "اشتراک‌گذاری",
   "lyricsShareError": "نتوانستیم تصویر متن آهنگ را بسازیم",
+  "lyricsShareCardCaptureFailed": "کارت ذخیره نشد",
+  "@lyricsShareCardCaptureFailed": {
+    "description": "Error when the lyrics share card cannot be rendered to an image"
+  },
   "lyricsShareBackgroundArtwork": "جلد",
   "lyricsShareBackgroundColor": "رنگ جلد",
   "lyricsShareBackgroundDark": "تیره",
