@@ -28,7 +28,6 @@ import 'package:mornye/providers/repo_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/track_provider.dart';
 import 'package:mornye/providers/user_profile_provider.dart';
-import 'package:mornye/providers/preview_player_provider.dart';
 import 'package:mornye/screens/home_tab.dart';
 import 'package:mornye/screens/library_directory_screen.dart';
 import 'package:mornye/screens/library_tracks_folder_screen.dart';
@@ -158,11 +157,6 @@ class _MainShellState extends ConsumerState<MainShell>
       ShellNavigationService.repoTabNavigatorKey;
   final GlobalKey<NavigatorState> _searchTabNavigatorKey =
       ShellNavigationService.searchTabNavigatorKey;
-
-  late final _PreviewStopNavigatorObserver _homePreviewStopObserver;
-  late final _PreviewStopNavigatorObserver _libraryPreviewStopObserver;
-  late final _PreviewStopNavigatorObserver _repoPreviewStopObserver;
-  late final _PreviewStopNavigatorObserver _searchPreviewStopObserver;
 
   /// Desktop: whether Library shows its root page, so the Mornye sidebar
   /// returns to the Library root's link and the Material rail to Library.
@@ -299,18 +293,6 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addObserver(_backSwipe);
     usbAudioStatus.addListener(_onUsbAudioStatusChanged);
-    _homePreviewStopObserver = _PreviewStopNavigatorObserver(
-      () => ref.read(previewPlayerProvider.notifier).stop(),
-    );
-    _libraryPreviewStopObserver = _PreviewStopNavigatorObserver(
-      () => ref.read(previewPlayerProvider.notifier).stop(),
-    );
-    _repoPreviewStopObserver = _PreviewStopNavigatorObserver(
-      () => ref.read(previewPlayerProvider.notifier).stop(),
-    );
-    _searchPreviewStopObserver = _PreviewStopNavigatorObserver(
-      () => ref.read(previewPlayerProvider.notifier).stop(),
-    );
     final settings = ref.read(settingsProvider);
     final tabs = _tabOrder(settings);
     final startupTab = switch (settings.effectiveStartupTab) {
@@ -572,7 +554,6 @@ class _MainShellState extends ConsumerState<MainShell>
   }
 
   void _resetHomeToMain() {
-    ref.read(previewPlayerProvider.notifier).stop();
     _homeTabNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     FocusManager.instance.primaryFocus?.unfocus();
   }
@@ -580,7 +561,6 @@ class _MainShellState extends ConsumerState<MainShell>
   /// Tapping Search again returns to its opening page: the field is emptied
   /// and the feed shows instead of results or recent searches.
   void _resetSearchToMain() {
-    ref.read(previewPlayerProvider.notifier).stop();
     _searchTabNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     // Unfocus BEFORE clear so _onTrackStateChanged can properly
     // clear _urlController (it checks !_searchFocusNode.hasFocus)
@@ -617,7 +597,6 @@ class _MainShellState extends ConsumerState<MainShell>
     if (_settingsPageOpen) return;
     _settingsPageOpen = true;
     FocusManager.instance.primaryFocus?.unfocus();
-    ref.read(previewPlayerProvider.notifier).stop();
     try {
       if (context.isMornye) {
         await showSettingsSheet(context);
@@ -651,9 +630,6 @@ class _MainShellState extends ConsumerState<MainShell>
 
     if (_currentIndex != index) {
       HapticFeedback.selectionClick();
-      // Stop any preview snippet when leaving the current tab. (_onPageChanged
-      // cannot do this because _currentIndex is already updated below.)
-      ref.read(previewPlayerProvider.notifier).stop();
       _tabLeftBehind = null;
       setState(() => _currentIndex = index);
       ShellNavigationService.syncState(
@@ -749,7 +725,6 @@ class _MainShellState extends ConsumerState<MainShell>
   void _onPageChanged(int index) {
     _mornyeChrome.expand();
     if (_currentIndex != index) {
-      ref.read(previewPlayerProvider.notifier).stop();
       _tabLeftBehind = null;
       setState(() => _currentIndex = index);
       ShellNavigationService.syncState(
@@ -816,7 +791,6 @@ class _MainShellState extends ConsumerState<MainShell>
         !trackState.isLoading &&
         (trackState.hasSearchText || trackState.hasContent)) {
       FocusManager.instance.primaryFocus?.unfocus();
-      ref.read(previewPlayerProvider.notifier).stop();
       ref.read(trackProvider.notifier).clear();
       _lastBackPress = null;
       return;
@@ -835,7 +809,6 @@ class _MainShellState extends ConsumerState<MainShell>
       // Unfocus BEFORE clear so _onTrackStateChanged can properly
       // clear _urlController (it checks !_searchFocusNode.hasFocus)
       FocusManager.instance.primaryFocus?.unfocus();
-      ref.read(previewPlayerProvider.notifier).stop();
       ref.read(trackProvider.notifier).clear();
       _lastBackPress = null;
       return;
@@ -1172,7 +1145,6 @@ class _MainShellState extends ConsumerState<MainShell>
       _TabNavigator(
         key: const ValueKey('tab-home'),
         navigatorKey: _homeTabNavigatorKey,
-        observers: [_homePreviewStopObserver],
         heroAnimationsEnabled: heroAnimationsEnabled,
         child: const _HomeTabRoot(),
       ),
@@ -1181,10 +1153,7 @@ class _MainShellState extends ConsumerState<MainShell>
         shown: _currentIndex == 1,
         child: _TabNavigator(
           navigatorKey: _libraryTabNavigatorKey,
-          observers: [
-            _libraryPreviewStopObserver,
-            if (isDesktopPlatform) _libraryDepthObserver,
-          ],
+          observers: [if (isDesktopPlatform) _libraryDepthObserver],
           heroAnimationsEnabled: heroAnimationsEnabled,
           child: const _LibraryTabRoot(),
         ),
@@ -1200,14 +1169,12 @@ class _MainShellState extends ConsumerState<MainShell>
         _TabNavigator(
           key: const ValueKey('tab-repo'),
           navigatorKey: _repoTabNavigatorKey,
-          observers: [_repoPreviewStopObserver],
           heroAnimationsEnabled: heroAnimationsEnabled,
           child: const RepoTab(),
         ),
       _TabNavigator(
         key: const ValueKey('tab-search'),
         navigatorKey: _searchTabNavigatorKey,
-        observers: [_searchPreviewStopObserver],
         heroAnimationsEnabled: heroAnimationsEnabled,
         child: const HomeTab(mode: HomeTabMode.search),
       ),
@@ -1837,26 +1804,6 @@ class _TabNavigatorState extends State<_TabNavigator> {
         ),
       ],
     );
-  }
-}
-
-class _PreviewStopNavigatorObserver extends NavigatorObserver {
-  _PreviewStopNavigatorObserver(this._onNavigate);
-
-  final VoidCallback _onNavigate;
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    super.didPush(route, previousRoute);
-    if (previousRoute != null) {
-      _onNavigate();
-    }
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    super.didPop(route, previousRoute);
-    _onNavigate();
   }
 }
 
