@@ -83,6 +83,10 @@ dependencies:
 
   # Utils
   url_launcher: ^6.3.3
+  # In-app verification page. Its traffic must leave from Mornye itself,
+  # not the browser process, so the Zarz challenge sees one egress IP
+  # (per-app VPN routing otherwise splits app and browser traffic).
+  webview_flutter: ^4.10.0
   device_info_plus: ^13.3.0
   share_plus: ^13.3.1
   receive_sharing_intent: ^1.9.0
