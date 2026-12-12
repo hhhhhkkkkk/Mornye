@@ -49,7 +49,12 @@ Future<void> showAudioInfoSheet(
         listenable: metadata,
         builder: (context, child) => AppBottomSheet(
           title: context.l10n.audioInfoTitle,
-          subtitle: metadata.qualityLabel,
+          subtitle: metadata.qualityLabel == null
+              ? null
+              : localizeQualityLabel(
+                  metadata.qualityLabel!,
+                  persian: Localizations.localeOf(context).languageCode == 'fa',
+                ),
           child: child!,
         ),
         child: _AudioInfoSheet(

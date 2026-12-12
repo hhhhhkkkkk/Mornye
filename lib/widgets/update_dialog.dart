@@ -146,9 +146,13 @@ class _UpdateDialogState extends State<UpdateDialog> {
           if (mounted) {
             setState(() {
               _progress = total > 0 ? received / total : 0;
+              final persian =
+                  Localizations.localeOf(context).languageCode == 'fa';
               final receivedMB = formatMegabytes(received);
               final totalMB = formatMegabytes(total);
-              _statusText = '$receivedMB / $totalMB MB';
+              _statusText = persian
+                  ? '${toFaDigits(receivedMB)} / ${toFaDigits(totalMB)} مگابایت'
+                  : '$receivedMB / $totalMB MB';
             });
           }
           progressNotifications.update(received, total);
@@ -214,8 +218,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
           if (!mounted) return;
           setState(() {
             _progress = total > 0 ? received / total : 0;
-            _statusText =
-                '${formatMegabytes(received)} / ${formatMegabytes(total)} MB';
+            _statusText = Localizations.localeOf(context).languageCode == 'fa'
+                ? '${toFaDigits(formatMegabytes(received))} / ${toFaDigits(formatMegabytes(total))} مگابایت'
+                : '${formatMegabytes(received)} / ${formatMegabytes(total)} MB';
           });
         },
       );

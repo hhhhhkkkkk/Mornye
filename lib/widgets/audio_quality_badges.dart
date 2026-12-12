@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/app_tokens.dart';
+import 'package:mornye/utils/string_utils.dart';
 
 class AudioQualityBadge extends StatelessWidget {
   final String label;
@@ -21,7 +22,10 @@ class AudioQualityBadge extends StatelessWidget {
         borderRadius: context.tokens.borderRadiusBadge,
       ),
       child: Text(
-        label,
+        localizeQualityLabel(
+          label,
+          persian: Localizations.localeOf(context).languageCode == 'fa',
+        ),
         style: TextStyle(
           fontSize: context.tokens.badgeFontSize,
           fontWeight: FontWeight.w600,

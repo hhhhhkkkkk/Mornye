@@ -941,11 +941,17 @@ class _QualityBadge extends ConsumerWidget {
     // info sheet. Any other format keeps its figures.
     final word = metadata.simpleQualityLabel;
     final tier = word == simpleQualityLossless || word == simpleQualityHiRes;
-    final text = mornye && tier
+    final rawText = mornye && tier
         ? playerQualityBadgeLabel(word)
         : simple
         ? word
         : metadata.qualityLabel;
+    final text = rawText == null
+        ? null
+        : localizeQualityLabel(
+            rawText,
+            persian: Localizations.localeOf(context).languageCode == 'fa',
+          );
     if (text == null || text.isEmpty) return const SizedBox.shrink();
     final radius = BorderRadius.circular(mornye ? 6 : 20);
     final badge = Container(
