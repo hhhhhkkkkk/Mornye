@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/extension_provider.dart';
+import 'package:mornye/screens/verification_webview_page.dart';
 import 'package:mornye/services/app_navigation_service.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/utils/desktop_platform.dart';
@@ -120,6 +121,7 @@ Future<bool> openPendingExtensionVerification(
       _launchVerificationUrl(
         uri,
         browserMode,
+        extensionId: normalizedExtensionId,
         cancellationSignal: cancellationSignal,
       ),
       cancellationSignal,
@@ -402,9 +404,9 @@ Future<bool> showExtensionVerificationHelpDialog(
                           ?.copyWith(
                             color: noticeIsError
                                 ? Theme.of(dialogContext).colorScheme.error
-                                : Theme.of(
-                                    dialogContext,
-                                  ).colorScheme.onSurfaceVariant,
+                                : Theme.of(dialogContext)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                           ),
                     ),
                     const SizedBox(height: 12),
@@ -418,9 +420,9 @@ Future<bool> showExtensionVerificationHelpDialog(
                   const SizedBox(height: 16),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Theme.of(
-                        dialogContext,
-                      ).colorScheme.surfaceContainerHigh,
+                      color: Theme.of(dialogContext)
+                          .colorScheme
+                          .surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Padding(
@@ -563,6 +565,7 @@ Future<bool> launchExtensionAuthUrl(Uri uri, {required String browserMode}) {
 Future<bool> _launchVerificationUrl(
   Uri uri,
   String browserMode, {
+  String? extensionId,
   Future<void>? cancellationSignal,
 }) async {
   var cancelled = false;
@@ -583,6 +586,29 @@ Future<bool> _launchVerificationUrl(
   }
 
   final preferInApp = browserMode.trim().toLowerCase() == 'in_app_first';
+
+  // In-app first means the verification page runs in a WebView inside
+  // Mornye, so its traffic takes the same network path (and egress IP)
+  // as the bootstrap request that created the challenge. A browser tab
+  // is browser-process traffic, which per-app VPN routing can send out
+  // through a different IP; the server then rejects the challenge with
+  // "network changed during verification". The page completes the grant
+  // itself, which emits the event the verification waiter listens on.
+  if (preferInApp && extensionId != null && extensionId.isNotEmpty) {
+    if (cancelled) return false;
+    final result = await _openVerificationWebView(uri, extensionId);
+    if (result == VerificationWebViewResult.completed) return true;
+    if (result == VerificationWebViewResult.closed) {
+      // The user backed out, or the grant exchange failed: report not
+      // launched so the manual help dialog (copy link / paste callback /
+      // open in browser) takes over instead of waiting out the timeout.
+      return false;
+    }
+    // loadFailed: fall through to the browser modes below.
+    _log.w('Verification WebView did not load, falling back to browser');
+    if (cancelled) return false;
+  }
+
   final firstMode = preferInApp
       ? LaunchMode.inAppBrowserView
       : LaunchMode.externalApplication;
@@ -616,4 +642,28 @@ Future<bool> _launchVerificationUrl(
     }
   }
   return false;
+}
+
+/// Pushes the in-app verification page and waits for it to end. A missing
+/// navigator or a push failure reads as [VerificationWebViewResult
+/// .loadFailed] so the caller falls back to the browser modes.
+Future<VerificationWebViewResult> _openVerificationWebView(
+  Uri uri,
+  String extensionId,
+) async {
+  final navigator = AppNavigationService.rootNavigatorKey.currentState;
+  if (navigator == null) return VerificationWebViewResult.loadFailed;
+  try {
+    final result = await navigator.push<VerificationWebViewResult>(
+      MaterialPageRoute<VerificationWebViewResult>(
+        builder: (_) =>
+            VerificationWebViewPage(extensionId: extensionId, authUri: uri),
+      ),
+    );
+    // A null result is a back-button pop: the user closed the page.
+    return result ?? VerificationWebViewResult.closed;
+  } catch (e) {
+    _log.w('Verification WebView failed to open: $e');
+    return VerificationWebViewResult.loadFailed;
+  }
 }
