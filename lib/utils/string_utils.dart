@@ -71,13 +71,60 @@ String formatMegabytes(num bytes) {
 }
 
 /// Human-readable byte size: "512 B", "3.4 KB", "12.0 MB", "1.25 GB".
-String formatBytes(int bytes) {
+/// With [persian], Persian digits and units: «۴۵٫۵ مگابایت».
+String formatBytes(int bytes, {bool persian = false}) {
+  if (persian) {
+    if (bytes < 1024) return '${toFaDigits('$bytes')} بایت';
+    if (bytes < 1024 * 1024) {
+      return '${toFaDigits((bytes / 1024).toStringAsFixed(1))} کیلوبایت';
+    }
+    if (bytes < 1024 * 1024 * 1024) {
+      return '${toFaDigits((bytes / (1024 * 1024)).toStringAsFixed(1))} مگابایت';
+    }
+    return '${toFaDigits((bytes / (1024 * 1024 * 1024)).toStringAsFixed(2))} گیگابایت';
+  }
   if (bytes < 1024) return '$bytes B';
   if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
   if (bytes < 1024 * 1024 * 1024) {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
   return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+}
+
+/// Latin digits (and the decimal point) as Persian digits: "45.5" → «۴۵٫۵».
+String toFaDigits(String value) {
+  const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+  return value.replaceAllMapped(RegExp(r'[0-9.]'), (match) {
+    final ch = match.group(0)!;
+    return ch == '.' ? '٫' : fa[int.parse(ch)];
+  });
+}
+
+/// Display form of a stored audio-quality label. In Persian, "16bit/44.1kHz"
+/// reads «۱۶ بیت / ۴۴٫۱ کیلوهرتز» and "880kbps" «۸۸۰ کیلوبیت/ثانیه» instead
+/// of reversing inside RTL text. Unrecognized labels pass through unchanged;
+/// the stored value is never touched.
+String localizeQualityLabel(String label, {required bool persian}) {
+  if (!persian) return label;
+  final trimmed = label.trim();
+  final exact = RegExp(
+    r'^(\d+)\s*-?\s*bit\s*/\s*(\d+(?:\.\d+)?)\s*kHz$',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
+  if (exact != null) {
+    return '${toFaDigits(exact.group(1)!)} بیت / '
+        '${toFaDigits(exact.group(2)!)} کیلوهرتز';
+  }
+  final bitrate = RegExp(
+    r'^(?:([A-Za-z0-9]+)\s+)?(\d+)\s*kbps$',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
+  if (bitrate != null) {
+    final format = bitrate.group(1);
+    final value = '${toFaDigits(bitrate.group(2)!)} کیلوبیت/ثانیه';
+    return format == null ? value : '$format $value';
+  }
+  return label;
 }
 
 /// "m:ss" clock formatting for track durations.
