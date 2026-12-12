@@ -1123,6 +1123,7 @@ extension _ArtistScreenSections on _ArtistScreenState {
                       ],
                     ),
                   ),
+                  PreviewButton(track: track),
                   TrackCollectionQuickActions(
                     track: track,
                     hasLocalPlaybackCandidate: isInHistory || isInLocalLibrary,
