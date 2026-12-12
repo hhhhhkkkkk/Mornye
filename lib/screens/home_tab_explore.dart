@@ -559,6 +559,7 @@ extension _HomeTabExploreUI on _HomeTabState {
         trackName: track.name,
         artistName: track.artistName,
         coverUrl: track.coverUrl,
+        track: track,
         onSelect: (quality, service) {
           ref
               .read(downloadQueueProvider.notifier)
