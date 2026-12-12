@@ -16612,5 +16612,18 @@
   "downloadRelayEnabledEnabled": "سرویس‌های موسیقی از طریق واسط داخلی در دسترس‌اند، بدون نیاز به VPN",
   "@downloadRelayEnabledEnabled": {
     "description": "Subtitle when the built-in relay is on"
+  },
+  "qualityExactBadge": "دقیق",
+  "@qualityExactBadge": {
+    "description": "Badge in the download sheet: the shown bit depth and sample rate are the actual values for this track"
+  },
+  "qualityExactDescription": "{bitDepth} بیت / {sampleRate} کیلوهرتز — کیفیت واقعی همین آهنگ",
+  "@qualityExactDescription": {
+    "description": "Download sheet quality row description with the track’s real bit depth and sample rate",
+    "placeholders": {"bitDepth": {"type": "String"}, "sampleRate": {"type": "String"}}
+  },
+  "verificationPageTitle": "تأیید",
+  "@verificationPageTitle": {
+    "description": "Title of the in-app verification page"
   }
 }

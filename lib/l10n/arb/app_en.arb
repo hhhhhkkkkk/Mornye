@@ -16013,5 +16013,18 @@
   "linkPairRequestCancelled": "The request was cancelled.",
   "@linkPairRequestCancelled": {
     "description": "Mornye Link pairing: the pairing request was stopped on this phone before the other device answered"
+  },
+  "qualityExactBadge": "Exact",
+  "@qualityExactBadge": {
+    "description": "Badge in the download sheet: the shown bit depth and sample rate are the actual values for this track"
+  },
+  "qualityExactDescription": "{bitDepth}-bit / {sampleRate} kHz — actual quality of this track",
+  "@qualityExactDescription": {
+    "description": "Download sheet quality row description with the track’s real bit depth and sample rate",
+    "placeholders": {"bitDepth": {"type": "String"}, "sampleRate": {"type": "String"}}
+  },
+  "verificationPageTitle": "Verification",
+  "@verificationPageTitle": {
+    "description": "Title of the in-app verification page"
   }
 }
