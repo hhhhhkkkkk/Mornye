@@ -195,9 +195,8 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
         ),
       ),
     );
-    final apiKey =
-        ref.watch(lyricsAiKeyProvider(selectedSettings.provider)).value ?? '';
-    final ready = lyricsAiReady(ref.read(settingsProvider), apiKey);
+    // Free translation needs no key, so translating is always offered.
+    final ready = true;
     // The button sits over lyric text, so it fades whether or not the
     // player's own controls stay. Accessible navigation keeps it unless
     // hiding was chosen there.
@@ -457,9 +456,8 @@ class _LyricsOptionsButtonState extends ConsumerState<LyricsOptionsButton> {
         final painter = TextPainter(
           text: TextSpan(
             text: label,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(fontSize: 15),
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(fontSize: 15),
           ),
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
