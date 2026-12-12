@@ -289,6 +289,8 @@ Future<void> queueTracksSkippingDownloaded(
       trackName: context.l10n.tracksCount(tracksToQueue.length),
       artistName: artistNameForPicker,
       recommendedService: recommendedService,
+      // A one-track batch still knows its real quality; show it exactly.
+      track: tracksToQueue.length == 1 ? tracksToQueue.first : null,
       onSelect: (quality, service) {
         ref
             .read(downloadQueueProvider.notifier)
