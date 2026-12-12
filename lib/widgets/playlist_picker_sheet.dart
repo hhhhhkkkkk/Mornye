@@ -20,6 +20,8 @@ import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/app_loading_indicator.dart';
 import 'package:mornye/widgets/expressive_button.dart';
+import 'package:mornye/widgets/app_icon.dart';
+import 'package:mornye/widgets/app_icon_button.dart';
 import 'package:mornye/widgets/cached_cover_image.dart';
 import 'package:mornye/widgets/mornye_chrome.dart';
 
@@ -41,6 +43,23 @@ Future<void> showAddTrackToPlaylistSheet(
   Track track,
 ) async {
   return showAddTracksToPlaylistSheet(context, ref, [track]);
+}
+
+/// The «+» row button: add this track to a playlist. Shown on every track
+/// row, next to the preview button.
+class AddToPlaylistButton extends ConsumerWidget {
+  const AddToPlaylistButton({super.key, required this.track});
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppIconButton(
+      icon: const AppIcon.adaptive(Icons.add_circle_outline),
+      tooltip: context.l10n.collectionAddToPlaylist,
+      onPressed: () => showAddTracksToPlaylistSheet(context, ref, [track]),
+    );
+  }
 }
 
 Future<void> showAddTracksToPlaylistSheet(
@@ -404,9 +423,8 @@ class _PlaylistPickerSheetContentState
                 width: double.infinity,
                 child: Text(
                   notice,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: Theme.of(context).colorScheme.error),
                 ),
               ),
             ),
