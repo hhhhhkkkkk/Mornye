@@ -243,6 +243,7 @@ extension _HomeTabCsvImport on _HomeTabState {
             this.context,
             trackName: l10n.tracksCount(tracksToQueue.length),
             artistName: l10n.dialogImportPlaylistTitle,
+            track: tracksToQueue.length == 1 ? tracksToQueue.first : null,
             onSelect: (quality, service) {
               ref
                   .read(downloadQueueProvider.notifier)
