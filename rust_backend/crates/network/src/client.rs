@@ -263,6 +263,16 @@ impl NetworkService {
         if private_literal_or_local(&url.hostname) {
             return None;
         }
+        // The Zarz signed-session API binds its verification challenge
+        // to the egress IP of the bootstrap request, and the in-app
+        // verification page completes it from the phone. Relaying these
+        // requests would split the two IPs and the server would reject
+        // the challenge as a network change, so they always go direct.
+        if url.hostname.eq_ignore_ascii_case("api.zarz.moe")
+            || url.hostname.to_ascii_lowercase().ends_with(".zarz.moe")
+        {
+            return None;
+        }
         let base = UrlParts::parse(&config.base_url)?;
         if base.scheme != "https" && base.scheme != "http" {
             return None;
