@@ -124,7 +124,30 @@ String localizeQualityLabel(String label, {required bool persian}) {
     final value = '${toFaDigits(bitrate.group(2)!)} کیلوبیت/ثانیه';
     return format == null ? value : '$format $value';
   }
-  return label;
+  // Compound labels («FLAC · 24-bit · 44.1 kHz», «512 × 512 px»): translate
+  // each unit in place, keep format names, Persian digits throughout.
+  var result = trimmed
+      .replaceAllMapped(
+        RegExp(r'(\d+)\s*-\s*bit\b', caseSensitive: false),
+        (m) => '${toFaDigits(m.group(1)!)} بیت',
+      )
+      .replaceAllMapped(
+        RegExp(r'(\d+(?:\.\d+)?)\s*kHz\b', caseSensitive: false),
+        (m) => '${toFaDigits(m.group(1)!)} کیلوهرتز',
+      )
+      .replaceAllMapped(
+        RegExp(r'(\d+)\s*kbps\b', caseSensitive: false),
+        (m) => '${toFaDigits(m.group(1)!)} کیلوبیت/ثانیه',
+      )
+      .replaceAllMapped(
+        RegExp(r'(\d+)\s*px\b', caseSensitive: false),
+        (m) => '${toFaDigits(m.group(1)!)} پیکسل',
+      );
+  result = result.replaceAllMapped(
+    RegExp(r'\d+(?:\.\d+)?'),
+    (m) => toFaDigits(m.group(0)!),
+  );
+  return result;
 }
 
 /// "m:ss" clock formatting for track durations.
