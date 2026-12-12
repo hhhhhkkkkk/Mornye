@@ -10,6 +10,7 @@ import 'package:mornye/controllers/local_playback.dart';
 import 'package:mornye/widgets/audio_quality_badges.dart';
 import 'package:mornye/widgets/track_card.dart';
 import 'package:mornye/widgets/in_library_badge.dart';
+import 'package:mornye/widgets/playlist_picker_sheet.dart';
 import 'package:mornye/widgets/preview_button.dart';
 import 'package:mornye/widgets/track_collection_quick_actions.dart';
 
@@ -141,6 +142,7 @@ class TrackListTile extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           PreviewButton(track: track),
+          if (!isSelectionMode) AddToPlaylistButton(track: track),
           TrackCollectionQuickActions(
             track: track,
             hasLocalPlaybackCandidate: isInHistory || isInLocalLibrary,
