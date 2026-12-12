@@ -352,6 +352,7 @@ class _TrackItemWithStatus extends ConsumerWidget {
                     ),
                   ),
                   PreviewButton(track: track),
+                  AddToPlaylistButton(track: track),
                   TrackCollectionQuickActions(
                     track: track,
                     hasLocalPlaybackCandidate: isInHistory || isInLocalLibrary,
