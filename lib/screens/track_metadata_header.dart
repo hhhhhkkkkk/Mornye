@@ -4,24 +4,36 @@ part of 'track_metadata_screen.dart';
 const double _desktopInfoCoverSize = 136;
 
 extension _TrackMetadataHeader on _TrackMetadataScreenState {
-  List<Widget> _headerMetadataItems(BuildContext context) => [
-    if (_displayAudioQuality != null && _displayAudioQuality!.isNotEmpty)
-      HeaderMetaItem(_displayAudioQuality!),
-    if (duration != null) HeaderMetaItem(formatClock(duration!)),
-    // The header's title is plain text, so the badge sits with the details.
-    if (isExplicit)
-      Builder(
-        builder: (header) =>
-            ExplicitBadge(colorScheme: HeaderPalette.of(header)),
-      ),
-    if (_service == 'local')
-      HeaderMetaItem(
-        context.l10n.librarySourceLocal,
-        icon: context.isMornye ? CupertinoIcons.folder : Icons.folder,
-      )
-    else if (_service.isNotEmpty)
-      HeaderMetaItem(_service[0].toUpperCase() + _service.substring(1)),
-  ];
+  List<Widget> _headerMetadataItems(BuildContext context) {
+    final persian = Localizations.localeOf(context).languageCode == 'fa';
+    return [
+      if (_displayAudioQuality != null && _displayAudioQuality!.isNotEmpty)
+        HeaderMetaItem(
+          localizeQualityLabel(_displayAudioQuality!, persian: persian),
+        ),
+      if (duration != null)
+        HeaderMetaItem(
+          persian ? toFaDigits(formatClock(duration!)) : formatClock(duration!),
+        ),
+      // The header's title is plain text, so the badge sits with the details.
+      if (isExplicit)
+        Builder(
+          builder: (header) =>
+              ExplicitBadge(colorScheme: HeaderPalette.of(header)),
+        ),
+      if (_service == 'local')
+        HeaderMetaItem(
+          context.l10n.librarySourceLocal,
+          icon: context.isMornye ? CupertinoIcons.folder : Icons.folder,
+        )
+      else if (_service.isNotEmpty)
+        HeaderMetaItem(
+          persian
+              ? _faServiceName(_service)
+              : _service[0].toUpperCase() + _service.substring(1),
+        ),
+    ];
+  }
 
   /// The cover on its way between a list row and the header: this page's
   /// cover, with corners that go from the row thumbnail's to the header's.
@@ -257,9 +269,8 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
     final mornye = header.isMornye;
     final info = desktopInfoLayout(header);
     final artistStyle = info
-        ? desktopDetailSubtitleStyle(
-            header,
-          ).copyWith(fontSize: 17, height: 1.25)
+        ? desktopDetailSubtitleStyle(header)
+              .copyWith(fontSize: 17, height: 1.25)
         : isDesktopPlatform
         ? desktopDetailSubtitleStyle(header)
         : Theme.of(header).textTheme.titleMedium?.copyWith(
@@ -287,12 +298,10 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
           line(
             album,
             style: info
-                ? desktopInfoValueStyle(
-                    header,
-                  ).copyWith(color: scheme.onSurfaceVariant)
-                : Theme.of(header).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                ? desktopInfoValueStyle(header)
+                      .copyWith(color: scheme.onSurfaceVariant)
+                : Theme.of(header).textTheme.bodyMedium
+                      ?.copyWith(color: scheme.onSurfaceVariant),
           ),
       ],
     );
@@ -391,9 +400,8 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
         borderRadius: BorderRadius.circular(28),
         clipBehavior: Clip.antiAlias,
         child: DividerTheme(
-          data: DividerTheme.of(
-            context,
-          ).copyWith(color: MornyeTheme.metadataDividerColor(context)),
+          data: DividerTheme.of(context)
+              .copyWith(color: MornyeTheme.metadataDividerColor(context)),
           child: child,
         ),
       );
