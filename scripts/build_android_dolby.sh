@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Build the audio-only Media3 FFmpeg renderer. Its private static libraries
-# must not resolve symbols from FFmpegKit, which uses a different FFmpeg ABI.
+# Prepare the audio-only Media3 FFmpeg renderer (Dolby AC-3/E-AC-3/AC-4).
+#
+# The FFmpeg fork this used to build from (ferrellsl/ffmpeg-ac4) was deleted
+# upstream, so the native library is now the prebuilt libffmpegJNI.so from
+# the fa15 build, vendored under scripts/prebuilt/. The Media3 Java sources
+# are still fetched and patched as before.
 set -euo pipefail
 
 output=$1
@@ -24,15 +28,6 @@ fetch() {
     fi
 }
 
-revision=7c650ca1dd1928c4d521fd905d52571d2e8035ae
-source_dir="$work/FFmpeg-$revision"
-fetch "https://codeload.github.com/ferrellsl/ffmpeg-ac4/tar.gz/$revision" "$work/ffmpeg.tar.gz" \
-    7a8736189ca326f071db3e44f5d38eb7165b5aa41b3ffdec1fe8fb05afb4c0d8
-mkdir -p "$source_dir"
-tar -xzf "$work/ffmpeg.tar.gz" --strip-components=1 -C "$source_dir"
-# The source archive records these shell tools as ordinary data files.
-chmod +x "$source_dir/configure" "$source_dir"/ffbuild/*.sh
-
 base="https://raw.githubusercontent.com/androidx/media/$media3/libraries/decoder_ffmpeg/src/main"
 while read -r hash name; do
     fetch "$base/java/androidx/media3/decoder/ffmpeg/$name" "$work/$name" "$hash"
@@ -44,31 +39,13 @@ done <<'FILES'
 a0843232be53210aefe97d8bc0a0268ac781cc7ce72e2d47bf42cd07f8048880 FfmpegLibrary.java
 FILES
 patch -s -d "$java" -p0 < "$script_dir/media3_ac4.patch"
-fetch "$base/jni/ffmpeg_jni.cc" "$work/ffmpeg_jni.cc" \
-    68e6919f91cf810a86ee44ca8d045e60df2e45b31a75ed2985b8100043e4ad4b
 
-tools=("$ndk"/toolchains/llvm/prebuilt/*/bin)
-bin=${tools[0]}
 for abi in "$@"; do
-    case "$abi" in
-        arm64-v8a) arch=aarch64; target=aarch64-linux-android ;;
-        armeabi-v7a) arch=arm; target=armv7a-linux-androideabi ;;
-        *) echo "Unsupported Android ABI $abi" >&2; exit 1 ;;
-    esac
-    mkdir -p "$work/$abi" "$output/jni/$abi"
-    cd "$work/$abi"
-    cc="$bin/${target}24-clang"
-    "$source_dir/configure" --target-os=android --arch="$arch" --enable-cross-compile \
-        --cc="$cc" --ar="$bin/llvm-ar" --nm="$bin/llvm-nm" --ranlib="$bin/llvm-ranlib" \
-        --strip="$bin/llvm-strip" --disable-everything --disable-autodetect --disable-programs \
-        --disable-doc --disable-network --disable-avformat --disable-avdevice --disable-avfilter \
-        --disable-swscale --disable-debug --enable-small --enable-pic --enable-swresample \
-        --enable-decoder=ac3,eac3,ac4,alac --extra-cflags="-fvisibility=hidden -ffunction-sections -fdata-sections"
-    make -s -j4
-    "$bin/${target}24-clang++" -std=c++17 -Os -fvisibility=hidden -shared -static-libstdc++ \
-        -idirafter . -idirafter "$source_dir" "$work/ffmpeg_jni.cc" \
-        -Wl,--start-group libswresample/libswresample.a libavcodec/libavcodec.a libavutil/libavutil.a \
-        -Wl,--end-group -Wl,--exclude-libs,ALL -Wl,-Bsymbolic -Wl,--gc-sections \
-        -Wl,-z,max-page-size=16384 -Wl,--no-undefined -landroid -llog -lm -latomic \
-        -o "$output/jni/$abi/libffmpegJNI.so"
+    prebuilt="$script_dir/prebuilt/$abi/libffmpegJNI.so"
+    if [[ ! -f "$prebuilt" ]]; then
+        echo "No prebuilt libffmpegJNI.so for $abi" >&2
+        exit 1
+    fi
+    mkdir -p "$output/jni/$abi"
+    cp "$prebuilt" "$output/jni/$abi/libffmpegJNI.so"
 done
