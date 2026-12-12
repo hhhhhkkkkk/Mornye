@@ -433,6 +433,9 @@ extension _QueueTabSelectionActions on _QueueTabState {
         context,
         trackName: context.l10n.tracksCount(totalTracks),
         artistName: context.l10n.playlistsCount(selectedPlaylists.length),
+        track: totalTracks == 1
+            ? selectedPlaylists.expand((p) => p.tracks).first.track
+            : null,
         onSelect: (quality, service) {
           if (!enqueueAll(qualityOverride: quality, service: service)) return;
           if (!mounted) return;
