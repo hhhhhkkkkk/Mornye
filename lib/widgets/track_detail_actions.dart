@@ -52,6 +52,7 @@ void downloadSingleTrack(
       // The picker loads its cover over http only.
       coverUrl: normalizeRemoteHttpUrl(track.coverUrl),
       recommendedService: recommendedService,
+      track: track,
       onSelect: (quality, service) {
         container
             .read(downloadQueueProvider.notifier)
@@ -230,9 +231,8 @@ Future<void> queueTracksSkippingDownloaded(
     } catch (e) {
       // Several callers do not await this flow. A failed history lookup must
       // still let the local library check and queueing continue.
-      AppLogger(
-        'DownloadFlow',
-      ).w('Download history duplicate check failed: $e');
+      AppLogger('DownloadFlow')
+          .w('Download history duplicate check failed: $e');
     }
   }
   if (!context.mounted) return;

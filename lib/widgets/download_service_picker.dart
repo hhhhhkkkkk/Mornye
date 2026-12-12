@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/extension_provider.dart';
+import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/providers/settings_provider.dart';
@@ -28,6 +30,12 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
   final void Function(String quality, String service) onSelect;
   final String? recommendedService;
 
+  /// The single track being downloaded, when there is one. Lets the sheet
+  /// show the track's real bit depth/sample rate on quality rows whose
+  /// provider metadata already knows it; batch pickers pass null and keep
+  /// the tier-ceiling text.
+  final Track? track;
+
   const DownloadServicePicker({
     super.key,
     this.trackName,
@@ -35,6 +43,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
     this.coverUrl,
     required this.onSelect,
     this.recommendedService,
+    this.track,
   });
 
   @override
@@ -47,6 +56,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
     String? artistName,
     String? coverUrl,
     String? recommendedService,
+    Track? track,
     required void Function(String quality, String service) onSelect,
   }) {
     final mornye = context.isMornye;
@@ -71,6 +81,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
           coverUrl: coverUrl,
           onSelect: onSelect,
           recommendedService: recommendedService,
+          track: track,
         );
         if (!context.isMornye) return picker;
         // The computer layout sets its own margins in the panel.
@@ -93,6 +104,58 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
 
 class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
   late String _selectedService;
+
+  /// Real bit depth/sample rate of the track per service, once known.
+  /// A null value means "looked, not knowable" and keeps the ceiling text.
+  final Map<String, ExactTrackQuality?> _exactByService = {};
+  final Set<String> _exactLookupInFlight = {};
+
+  ExactTrackQuality? get _selectedExact => _exactByService[_selectedService];
+
+  /// Providers whose search metadata carries an exact bit-depth/sample-rate
+  /// label for a track. Others only know it at stream-resolve time (Amazon,
+  /// Beatport) or carry depth without rate (Apple), so they stay on the
+  /// ceiling text rather than guessing.
+  static const _exactMetadataServices = {'qobuz-web', 'tidal-web', 'deezer'};
+
+  void _resolveExactQuality(String service) {
+    final track = widget.track;
+    if (track == null || _exactByService.containsKey(service)) return;
+    if (service == track.source) {
+      _exactByService[service] = parseExactTrackQuality(track.audioQuality);
+      return;
+    }
+    final isrc = track.isrc?.trim().toUpperCase() ?? '';
+    if (isrc.isEmpty || !_exactMetadataServices.contains(service)) {
+      _exactByService[service] = null;
+      return;
+    }
+    if (!_exactLookupInFlight.add(service)) return;
+    unawaited(() async {
+      ExactTrackQuality? exact;
+      try {
+        final results = await PlatformBridge.searchTracksWithMetadataProvider(
+          service,
+          '${track.name} ${track.artistName}'.trim(),
+          limit: 10,
+        );
+        for (final result in results) {
+          // Only an ISRC match proves this is the same recording; a
+          // name/artist lookalike could carry a different master.
+          if ((result['isrc']?.toString().trim().toUpperCase() ?? '') != isrc) {
+            continue;
+          }
+          exact = parseExactTrackQuality(result['audio_quality']?.toString());
+          break;
+        }
+      } catch (_) {
+        exact = null;
+      }
+      _exactLookupInFlight.remove(service);
+      if (!mounted) return;
+      setState(() => _exactByService[service] = exact);
+    }());
+  }
 
   List<Extension> _downloadExtensions() {
     final extensionState = ref.read(extensionProvider);
@@ -131,6 +194,7 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
           ? downloadExtensions.first.id
           : '';
     }
+    if (_selectedService.isNotEmpty) _resolveExactQuality(_selectedService);
   }
 
   List<QualityOption> _getQualityOptions(List<Extension> downloadExtensions) {
@@ -147,6 +211,7 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
   void _selectService(Extension extension) {
     if (_selectedService == extension.id) return;
     setState(() => _selectedService = extension.id);
+    _resolveExactQuality(extension.id);
     if (extension.hasServiceHealth) {
       unawaited(
         ref.read(extensionProvider.notifier).checkExtensionHealth(extension.id),
@@ -170,11 +235,13 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
     }
     final qualityRows = [
       for (final quality in qualityOptions)
-        if (qualityOptionDisplay(context, quality) case final display)
+        if (qualityOptionDisplay(context, quality, exact: _selectedExact)
+            case final display)
           _QualityOption(
             title: display.label,
             subtitle: display.description,
             icon: display.icon,
+            badge: display.exact ? context.l10n.qualityExactBadge : null,
             onTap: () {
               Navigator.pop(context);
               widget.onSelect(quality.id, _selectedService);
@@ -316,14 +383,16 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
       color: colorScheme.onSurfaceVariant,
     );
     // A provider without quality choices downloads at the saved quality.
-    final choices = <(String?, IconData, String, String)>[
+    final choices = <(String?, IconData, String, String, bool)>[
       for (final quality in qualityOptions)
-        if (qualityOptionDisplay(context, quality) case final display)
+        if (qualityOptionDisplay(context, quality, exact: _selectedExact)
+            case final display)
           (
             quality.id,
             mornyeIconFor(display.icon),
             display.label,
             display.description,
+            display.exact,
           ),
       if (qualityOptions.isEmpty && downloadExtensions.isNotEmpty)
         (
@@ -331,15 +400,19 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
           CupertinoIcons.arrow_down_circle,
           l10n.dialogDownload,
           l10n.downloadNoQualityChoices,
+          false,
         ),
     ];
     final qualityRows = [
-      for (final (i, (id, icon, title, subtitle)) in choices.indexed)
+      for (final (i, (id, icon, title, subtitle, exact)) in choices.indexed)
         DesktopPlainRow(
           key: ValueKey('download-quality-${id ?? 'saved'}'),
           icon: icon,
           title: title,
           subtitle: subtitle,
+          titleTrailing: exact
+              ? _ExactQualityBadge(label: l10n.qualityExactBadge)
+              : null,
           trailing: download,
           rule: i < choices.length - 1,
           onTap: () {
@@ -560,14 +633,58 @@ class _DesktopServiceIcon extends StatelessWidget {
   }
 }
 
+/// A track's real bit depth and sample rate, as provider metadata states
+/// them (e.g. Qobuz maximum_bit_depth/maximum_sampling_rate). [sampleRateKhz]
+/// is preformatted for display: "44.1", "48", "96", "192".
+typedef ExactTrackQuality = ({int bitDepth, String sampleRateKhz});
+
+/// Parses an exact "16bit/44.1kHz"-style provider label. Depth-only labels
+/// ("24-bit", "24bit", "FLAC") return null: half an exact value is a guess.
+ExactTrackQuality? parseExactTrackQuality(String? label) {
+  final match = RegExp(
+    r'^(\d+)\s*-?\s*bit\s*/\s*(\d+(?:\.\d+)?)\s*kHz$',
+    caseSensitive: false,
+  ).firstMatch(label?.trim() ?? '');
+  if (match == null) return null;
+  final bitDepth = int.parse(match.group(1)!);
+  final sampleRate = double.parse(match.group(2)!);
+  if (bitDepth < 16 || bitDepth > 32) return null;
+  if (sampleRate < 44.1 || sampleRate > 192) return null;
+  return (
+    bitDepth: bitDepth,
+    sampleRateKhz: sampleRate % 1 == 0
+        ? sampleRate.toInt().toString()
+        : sampleRate.toString(),
+  );
+}
+
+/// Whether [qualityId]'s tier actually delivers [exact]. A CD-quality
+/// track (16-bit/44.1 kHz) comes out the same on every lossless tier; a
+/// hi-res track only reaches its real values on the hi-res tiers, while
+/// the plain LOSSLESS tier stays capped at CD quality.
+bool _exactAppliesToTier(String qualityId, ExactTrackQuality exact) {
+  final id = qualityId.toUpperCase();
+  if (id == 'FLAC') return true;
+  if (id != 'LOSSLESS' && id != 'HI_RES' && id != 'HI_RES_LOSSLESS') {
+    return false;
+  }
+  final isCdQuality = exact.bitDepth == 16 && exact.sampleRateKhz == '44.1';
+  return isCdQuality || id != 'LOSSLESS';
+}
+
 /// Icon, localized label and description of a download quality option.
-({IconData icon, String label, String description}) qualityOptionDisplay(
+/// When [exact] is known and this tier delivers it, the description states
+/// the track's real values instead of the tier ceiling and [exact] in the
+/// result is true so the row can badge it.
+({IconData icon, String label, String description, bool exact})
+qualityOptionDisplay(
   BuildContext context,
-  QualityOption quality,
-) {
+  QualityOption quality, {
+  ExactTrackQuality? exact,
+}) {
   final l10n = context.l10n;
   final id = quality.id.toUpperCase();
-  return switch (id) {
+  final display = switch (id) {
     'LOSSLESS' => (
       icon: Icons.music_note,
       label: l10n.qualityFlacLossless,
@@ -593,18 +710,64 @@ class _DesktopServiceIcon extends StatelessWidget {
       description: quality.description ?? '',
     ),
   };
+  if (exact == null || !_exactAppliesToTier(id, exact)) {
+    return (
+      icon: display.icon,
+      label: display.label,
+      description: display.description,
+      exact: false,
+    );
+  }
+  return (
+    icon: display.icon,
+    label: display.label,
+    description: l10n.qualityExactDescription(
+      exact.bitDepth.toString(),
+      exact.sampleRateKhz,
+    ),
+    exact: true,
+  );
+}
+
+/// Small «دقیق»/Exact chip marking a row whose values are the track's real
+/// ones, not the tier ceiling.
+class _ExactQualityBadge extends StatelessWidget {
+  final String label;
+
+  const _ExactQualityBadge({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: colorScheme.onPrimaryContainer,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
 }
 
 class _QualityOption extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
+  final String? badge;
   final VoidCallback onTap;
 
   const _QualityOption({
     required this.title,
     required this.subtitle,
     required this.icon,
+    this.badge,
     required this.onTap,
   });
 
@@ -630,10 +793,20 @@ class _QualityOption extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      if (badge != null) ...[
+                        const SizedBox(width: 8),
+                        _ExactQualityBadge(label: badge!),
+                      ],
+                    ],
                   ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -660,6 +833,7 @@ class _QualityOption extends StatelessWidget {
     return SettingsItem(
       icon: icon,
       title: title,
+      titleTrailing: badge == null ? null : _ExactQualityBadge(label: badge!),
       subtitle: subtitle.isEmpty ? null : subtitle,
       onTap: onTap,
     );
