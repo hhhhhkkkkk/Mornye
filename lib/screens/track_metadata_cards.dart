@@ -167,9 +167,8 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
                     child: info
                         ? Text(
                             message,
-                            style: desktopInfoValueStyle(
-                              context,
-                            ).copyWith(color: colorScheme.error),
+                            style: desktopInfoValueStyle(context)
+                                .copyWith(color: colorScheme.error),
                           )
                         : ErrorCard(error: message, colorScheme: colorScheme),
                   ),
@@ -201,12 +200,34 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
 
   bool get _hasServiceLink => _spotifyId != null && _spotifyId!.isNotEmpty;
 
+  /// Persian display name for a download service id (display only).
+  String _faServiceName(String service) {
+    return switch (service.toLowerCase()) {
+      'qobuz-web' || 'qobuz' => 'کوبوز',
+      'tidal-web' || 'tidal' => 'تایدال',
+      'amazon' => 'آمازون موزیک',
+      'apple-music' => 'اپل موزیک',
+      'deezer' => 'دیزر',
+      'spotify-web' || 'spotify' => 'اسپاتیفای',
+      'soundcloud' => 'ساندکلاود',
+      'ytmusic-spotiflac' || 'youtube-music' => 'یوتیوب موزیک',
+      'beatport' => 'بیت‌پورت',
+      'jiosaavn' => 'جیو ساون',
+      'jellyfin' => 'جلی‌فین',
+      'bugs-music' => 'باگز موزیک',
+      'melon-music' => 'ملون موزیک',
+      'genie-music' => 'جینی موزیک',
+      _ => service.toUpperCase(),
+    };
+  }
+
   /// The service this song's catalog ID belongs to.
   String get _linkedService =>
       _serviceForTrackId(_spotifyId!, fallbackService: _service.toLowerCase());
 
   _MetadataFacts _metadataFacts(BuildContext context) {
     final l10n = context.l10n;
+    final persian = Localizations.localeOf(context).languageCode == 'fa';
     String? edited(String key) =>
         normalizeOptionalString(_editedMetadata?[key]?.toString());
     final replayGainTrackGain = edited('replaygain_track_gain');
@@ -271,7 +292,10 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
       if (duration != null)
         _MetadataItem(l10n.trackDuration, formatClock(duration!)),
       if (_displayAudioQuality case final quality?)
-        _MetadataItem(l10n.trackAudioQuality, quality),
+        _MetadataItem(
+          l10n.trackAudioQuality,
+          localizeQualityLabel(quality, persian: persian),
+        ),
       if (_editedMetadata?['bpm'] case final int bpm when bpm > 0)
         _MetadataItem(l10n.trackBpm, bpm.toString()),
       if (replayGainTrackGain != null)
@@ -288,9 +312,15 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
       if (_embeddedCoverDimensions case final dimensions?)
         _MetadataItem(
           l10n.trackCoverResolution,
-          '${dimensions.width} × ${dimensions.height} px',
+          persian
+              ? '${toFaDigits('${dimensions.width}')} × '
+                    '${toFaDigits('${dimensions.height}')} پیکسل'
+              : '${dimensions.width} × ${dimensions.height} px',
         ),
-      _MetadataItem(l10n.trackMetadataService, _service.toUpperCase()),
+      _MetadataItem(
+        l10n.trackMetadataService,
+        persian ? _faServiceName(_service) : _service.toUpperCase(),
+      ),
       _MetadataItem(
         _isLocalItem ? l10n.trackAddedToLibrary : l10n.trackDownloaded,
         _formatFullDate(context, _addedAt),
@@ -308,9 +338,8 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
 
   Widget _buildSectionTitle(BuildContext context, String title) => Text(
     title,
-    style: Theme.of(
-      context,
-    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    style: Theme.of(context).textTheme.titleMedium
+        ?.copyWith(fontWeight: FontWeight.w600),
   );
 
   /// One titled section of facts, with [footer] widgets under its rows.
@@ -725,8 +754,12 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
     _MetadataFacts facts,
   ) {
     final tokens = context.tokens;
+    final persian = Localizations.localeOf(context).languageCode == 'fa';
     final fileSize = _fileSize;
-    final displayFilePath = _formatPathForDisplay(rawFilePath);
+    final displayFilePath = persian
+        ? _formatPathForDisplay(rawFilePath)
+              .replaceFirst('External storage/', 'حافظه خارجی/')
+        : _formatPathForDisplay(rawFilePath);
     final fileName = _extractFileNameFromPathOrUri(rawFilePath);
     final fileExtension = _displayFormatLabelForFile(fileName);
     final resolvedQuality = _displayAudioQuality;
@@ -749,15 +782,21 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
       final detail = bitrateFormat && lossyBitrateLabel != null
           ? (l10n.audioInfoBitrate, lossyBitrateLabel)
           : bitrateFormat && hasBitrate
-          ? (l10n.audioInfoBitrate, '${_audioBitrate}kbps')
+          ? (
+              l10n.audioInfoBitrate,
+              localizeQualityLabel('${_audioBitrate}kbps', persian: persian),
+            )
           : bitDepth != null && bitDepth! > 0 && sampleRate != null
           ? (
               l10n.trackAudioQuality,
-              buildDisplayAudioQuality(
-                    bitDepth: bitDepth,
-                    sampleRate: sampleRate,
-                  ) ??
-                  '',
+              localizeQualityLabel(
+                buildDisplayAudioQuality(
+                      bitDepth: bitDepth,
+                      sampleRate: sampleRate,
+                    ) ??
+                    '',
+                persian: persian,
+              ),
             )
           : null;
       return DesktopInfoSection(
@@ -765,10 +804,16 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
         children: [
           fact(l10n.audioInfoFormat, fileExtension),
           if (fileSize != null)
-            fact(l10n.audioInfoFileSize, formatBytes(fileSize)),
+            fact(
+              l10n.audioInfoFileSize,
+              formatBytes(fileSize, persian: persian),
+            ),
           if (detail != null) fact(detail.$1, detail.$2),
           if (!bitrateFormat && hasBitrate)
-            fact(l10n.audioInfoBitrate, '${_audioBitrate}kbps'),
+            fact(
+              l10n.audioInfoBitrate,
+              localizeQualityLabel('${_audioBitrate}kbps', persian: persian),
+            ),
           for (final item in facts.file)
             _buildFactRow(
               context,
@@ -807,28 +852,42 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
               runSpacing: tokens.gapSm,
               children: [
                 pill(fileExtension, emphasized: true),
-                if (fileSize != null) pill(formatBytes(fileSize)),
+                if (fileSize != null)
+                  pill(formatBytes(fileSize, persian: persian)),
                 if (_isBitrateFormatLabel(fileExtension) &&
                     lossyBitrateLabel != null)
                   pill(lossyBitrateLabel)
                 else if (_audioBitrate != null &&
                     _audioBitrate! > 0 &&
                     _isBitrateFormatLabel(fileExtension))
-                  pill('${_audioBitrate}kbps')
+                  pill(
+                    localizeQualityLabel(
+                      '${_audioBitrate}kbps',
+                      persian: persian,
+                    ),
+                  )
                 else if (bitDepth != null &&
                     bitDepth! > 0 &&
                     sampleRate != null)
                   pill(
-                    buildDisplayAudioQuality(
-                          bitDepth: bitDepth,
-                          sampleRate: sampleRate,
-                        ) ??
-                        '',
+                    localizeQualityLabel(
+                      buildDisplayAudioQuality(
+                            bitDepth: bitDepth,
+                            sampleRate: sampleRate,
+                          ) ??
+                          '',
+                      persian: persian,
+                    ),
                   ),
                 if (!_isBitrateFormatLabel(fileExtension) &&
                     _audioBitrate != null &&
                     _audioBitrate! > 0)
-                  pill('${_audioBitrate}kbps'),
+                  pill(
+                    localizeQualityLabel(
+                      '${_audioBitrate}kbps',
+                      persian: persian,
+                    ),
+                  ),
               ],
             ),
             SizedBox(height: tokens.gapSm),

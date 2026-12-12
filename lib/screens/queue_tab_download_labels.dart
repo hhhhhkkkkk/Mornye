@@ -1,6 +1,8 @@
 part of 'queue_tab.dart';
 
-String _formatDownloadSizeMB(num bytes) => '${formatMegabytes(bytes)} MB';
+String _formatDownloadSizeMB(num bytes, {bool persian = false}) => persian
+    ? '${toFaDigits(formatMegabytes(bytes))} مگابایت'
+    : '${formatMegabytes(bytes)} MB';
 
 String _formatDownloadProgressLabel(
   BuildContext context,
@@ -8,8 +10,11 @@ String _formatDownloadProgressLabel(
   double? visualProgress,
 }) {
   final progress = (visualProgress ?? item.progress).clamp(0.0, 1.0);
+  final persian = Localizations.localeOf(context).languageCode == 'fa';
   final speedSuffix = item.speedMBps > 0
-      ? ' • ${item.speedMBps.toStringAsFixed(1)} MB/s'
+      ? persian
+            ? ' • ${toFaDigits(item.speedMBps.toStringAsFixed(1))} مگابایت/ثانیه'
+            : ' • ${item.speedMBps.toStringAsFixed(1)} MB/s'
       : '';
 
   if (item.bytesTotal > 0) {
@@ -19,7 +24,8 @@ String _formatDownloadProgressLabel(
         ? item.bytesReceived
         : item.bytesTotal * progress;
     final percent = (progress * 100).toStringAsFixed(0);
-    return '${_formatDownloadSizeMB(received)} / ${_formatDownloadSizeMB(item.bytesTotal)} • $percent%$speedSuffix';
+    final percentLabel = persian ? '${toFaDigits(percent)}٪' : '$percent%';
+    return '${_formatDownloadSizeMB(received, persian: persian)} / ${_formatDownloadSizeMB(item.bytesTotal, persian: persian)} • $percentLabel$speedSuffix';
   }
 
   if (item.bytesReceived > 0) {
@@ -27,15 +33,17 @@ String _formatDownloadProgressLabel(
     if (canEstimateTotal) {
       final estimatedTotal = item.bytesReceived / progress;
       if (estimatedTotal > item.bytesReceived) {
-        return '${_formatDownloadSizeMB(item.bytesReceived)} / ~${_formatDownloadSizeMB(estimatedTotal)}$speedSuffix';
+        return '${_formatDownloadSizeMB(item.bytesReceived, persian: persian)} / ~${_formatDownloadSizeMB(estimatedTotal, persian: persian)}$speedSuffix';
       }
     }
-    return '${_formatDownloadSizeMB(item.bytesReceived)}$speedSuffix';
+    return '${_formatDownloadSizeMB(item.bytesReceived, persian: persian)}$speedSuffix';
   }
 
   if (progress > 0) {
     final percent = (progress * 100).toStringAsFixed(0);
-    return '$percent%$speedSuffix';
+    return persian
+        ? '${toFaDigits(percent)}٪$speedSuffix'
+        : '$percent%$speedSuffix';
   }
 
   if (item.speedMBps > 0) {
