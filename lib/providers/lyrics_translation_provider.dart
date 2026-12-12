@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/services/free_lyrics_translator.dart';
 import 'package:mornye/services/lyrics_ai_client.dart';
 import 'package:mornye/services/lyrics_language_guess.dart';
 import 'package:mornye/services/lyrics_romanization.dart';
@@ -604,11 +605,42 @@ class LyricsTranslationController extends Notifier<LyricsTranslationState> {
         lyricsAiKeyProvider(settings.lyricsAiProvider).future,
       );
       cancel.throwIfCancelled();
-      if (!lyricsAiReady(settings, apiKey)) {
-        throw const LyricsAiException(LyricsAiErrorKind.notConfigured);
-      }
       client = ref.read(lyricsAiHttpClientProvider)();
       cancel.onCancel(client.close);
+      // No AI key configured: free translation (Google Translate's free
+      // endpoint, as Sona does) so the translate button always works.
+      if (!lyricsAiReady(settings, apiKey)) {
+        final lines = await FreeLyricsTranslator(client).translate(
+          source.texts,
+          target.code,
+          onProgress: (done, total) {
+            final job = state.job;
+            if (job?.id != id || !ref.mounted) return;
+            state = LyricsTranslationState(
+              results: state.results,
+              job: LyricsTranslationJob(
+                id: id,
+                sourceHash: job!.sourceHash,
+                done: done,
+                total: total,
+              ),
+            );
+          },
+        );
+        cancel.throwIfCancelled();
+        if (lines == null) {
+          throw const LyricsAiException(LyricsAiErrorKind.network);
+        }
+        final result = LyricsTranslationResult(lines);
+        await cache.write(key, result);
+        cancel.throwIfCancelled();
+        _finish(id, key, result);
+        _publish(source.hash, target.code, result);
+        return LyricsTranslationOutcome.success(
+          missing: result.missing,
+          unchanged: lyricsTranslationUnchanged(source, result.translations),
+        );
+      }
       final translator = LyricsTranslator(
         LyricsAiClient(
           lyricsAiConfigFor(settings, apiKey: apiKey),
